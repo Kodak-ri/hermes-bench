@@ -6,6 +6,7 @@ __all__ = [
     "run_tool_calling_suite",
     "run_code_edit_suite",
     "run_long_context_suite",
+    "run_sustained_decode_suite",
 ]
 
 
@@ -22,4 +23,8 @@ def __getattr__(name: str):
         from hermes_bench.tasks.long_context import run_long_context_suite
 
         return run_long_context_suite
+    if name == "run_sustained_decode_suite":
+        from hermes_bench.tasks.long_context import run_sustained_decode_suite
+
+        return run_sustained_decode_suite
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

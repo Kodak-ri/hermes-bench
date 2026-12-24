@@ -19,6 +19,14 @@ DEFAULT_DEPTHS: Tuple[float, ...] = (0.05, 0.25, 0.50, 0.75, 0.95)
 MULTI_NEEDLE_DEPTHS: Tuple[float, float, float] = (0.10, 0.50, 0.90)
 MULTI_DISTRACTOR_DEPTHS: Tuple[float, float, float] = (0.22, 0.65, 0.80)
 
+# Long sustained-decode task: one generation of 512-1024 tokens at 64K
+# context. Short needle answers (~40 tokens) cannot prove sustained
+# throughput, so the decode gate is fed exclusively by this task.
+SUSTAINED_DECODE_MIN_TOKENS = 512
+SUSTAINED_DECODE_TARGET_TOKENS = 768
+SUSTAINED_DECODE_MAX_TOKENS = 1024
+SUSTAINED_DECODE_MARKER = "SUSTAINED_DECODE_64K"
+
 _THINK_STRIP_RE = re.compile(r"<(?:think|thought)>.*?(?:</(?:think|thought)>|$)", re.DOTALL | re.IGNORECASE)
 
 _LOG_COMPONENTS = (
@@ -82,15 +90,32 @@ def _strip_reasoning_blocks(text: str) -> str:
     return _THINK_STRIP_RE.sub("", text or "").strip()
 
 
-def _compute_sustained_decode_tok_s(metrics: GenerationMetrics) -> float:
-    """Compute sustained decode throughput from tail chunks if present, else decode_tok_s."""
+def _tail_min_decode_tok_s(metrics: GenerationMetrics) -> float:
+    """Minimum per-window decode rate over the tail (second half) windows.
+
+    A fast opening burst cannot hide late throttling: the sustained rate is
+    the slowest tail window, capped by the physical overall timing
+    ``decode_tokens / decode_ms`` so reported windows cannot be inflated.
+    """
+    if metrics.decode_tokens <= 0 or metrics.decode_ms <= 0:
+        return 0.0
+    timing_tok_s = float(metrics.decode_tokens) / (float(metrics.decode_ms) / 1000.0)
     chunks = [float(c) for c in (metrics.chunk_decode_tok_s or []) if c is not None]
     if chunks:
-        if len(chunks) >= 2:
-            tail = chunks[len(chunks) // 2 :]
-            return round(sum(tail) / len(tail), 4)
-        return round(chunks[0], 4)
-    return round(float(metrics.decode_tok_s), 4)
+        if any(c <= 0.0 for c in chunks):
+            return 0.0
+        tail = chunks[len(chunks) // 2 :] if len(chunks) >= 2 else chunks
+        reported = min(min(tail), sum(chunks) / len(chunks))
+    else:
+        reported = float(metrics.decode_tok_s)
+        if reported <= 0.0:
+            return 0.0
+    return round(min(reported, timing_tok_s), 4)
+
+
+def _compute_sustained_decode_tok_s(metrics: GenerationMetrics) -> float:
+    """Sustained decode throughput = tail-window minimum (see _tail_min_decode_tok_s)."""
+    return _tail_min_decode_tok_s(metrics)
 
 
 def _hex_code(rng: random.Random, length: int) -> str:
@@ -656,3 +681,136 @@ def run_long_context_suite(
         )
     )
     return results
+
+
+def run_sustained_decode_suite(
+    backend: ModelBackend,
+    loop_detector: Any,
+    *,
+    target_context_tokens: int = 65536,
+    seed: int = 42,
+    target_decode_tokens: int = SUSTAINED_DECODE_TARGET_TOKENS,
+    min_sustained_decode_tok_s: float = 15.0,
+) -> List[TaskResult]:
+    """One long generation (512-1024 tokens) at 64K context.
+
+    This is the only task whose metrics may feed the ``sustained_decode_64k``
+    gate: the prompt fills the 64K window with the same log haystack used by
+    the needle tasks, then asks for a long, varied, structured report so
+    decode runs for hundreds of tokens. The task passes only if at least
+    ``SUSTAINED_DECODE_MIN_TOKENS`` tokens were actually decoded, without
+    loops/tool calls, and the tail-window minimum rate beats
+    ``min_sustained_decode_tok_s``.
+    """
+    if not (SUSTAINED_DECODE_MIN_TOKENS <= int(target_decode_tokens) <= SUSTAINED_DECODE_MAX_TOKENS):
+        raise ValueError(
+            f"target_decode_tokens must be within "
+            f"[{SUSTAINED_DECODE_MIN_TOKENS}, {SUSTAINED_DECODE_MAX_TOKENS}], got {target_decode_tokens}."
+        )
+    label = _context_label(target_context_tokens)
+    task_id = f"decode_{label}_long"
+
+    system_prompt = (
+        "You are Hermes, a local engineering assistant. Read the entire log archive, "
+        "then write the long structured operations report requested at the end. "
+        "Vary your wording across sections and never repeat sentences."
+    )
+    user_prefix = (
+        "Below is a Hermes runtime engineering log archive.\n\n"
+        "<HERMES_LOG_ARCHIVE>\n"
+    )
+    user_suffix = (
+        "\n</HERMES_LOG_ARCHIVE>\n\n"
+        f"QUESTION: [{SUSTAINED_DECODE_MARKER}]\n"
+        f"Write a detailed operations report of about {int(target_decode_tokens)} tokens "
+        "(at least 512 tokens, at most 1024 tokens) about running a local agent on an "
+        "RTX 3060 Ti with 8 GB VRAM and 16 GB RAM at 64K context. Cover, in separate "
+        "numbered sections with varied wording: KV-cache sizing, quantization choices, "
+        "prefill versus decode behaviour, tool-calling reliability, loop prevention, "
+        "memory headroom for the desktop, thermal behaviour during long generations, "
+        "and a final deployment checklist. Do not stop early, do not repeat sentences, "
+        "and do not emit tool calls."
+    )
+
+    overhead_tokens = estimate_tokens(system_prompt) + estimate_tokens(user_prefix) + estimate_tokens(user_suffix)
+    haystack, meta = generate_haystack(
+        target_context_tokens,
+        [],
+        seed=seed + 4242,
+        overhead_tokens=overhead_tokens,
+    )
+    user_prompt = f"{user_prefix}{haystack}{user_suffix}"
+    messages = [
+        ChatMessage(role="system", content=system_prompt),
+        ChatMessage(role="user", content=user_prompt),
+    ]
+    estimated_prompt_tokens = estimate_tokens(system_prompt) + estimate_tokens(user_prompt)
+
+    response = backend.generate(
+        messages,
+        tools=None,
+        max_tokens=SUSTAINED_DECODE_MAX_TOKENS,
+        temperature=0.0,
+        seed=seed + 777,
+        task_hint={
+            "category": "sustained_decode",
+            "task_id": task_id,
+            "target_context_tokens": target_context_tokens,
+            "target_decode_tokens": int(target_decode_tokens),
+        },
+    )
+
+    tool_call_errors: List[str] = []
+    if response.message.tool_calls:
+        tool_call_errors.append("Unexpected tool calls emitted during sustained-decode task")
+    if response.finish_reason == "error":
+        tool_call_errors.append("Backend returned finish_reason='error'")
+
+    if loop_detector is not None:
+        loop_result = loop_detector.check_turn(response, messages)
+    else:
+        loop_result = LoopDetectionResult(loop_detected=False)
+
+    decode_tokens = int(response.metrics.decode_tokens)
+    tail_min = _tail_min_decode_tok_s(response.metrics)
+    chunks = [float(c) for c in (response.metrics.chunk_decode_tok_s or [])]
+    tail_chunks = chunks[len(chunks) // 2 :] if len(chunks) >= 2 else chunks
+
+    no_loop = not (loop_result.loop_detected or loop_result.limit_exceeded)
+    clean_tool_calls = len(tool_call_errors) == 0
+    long_enough = decode_tokens >= SUSTAINED_DECODE_MIN_TOKENS
+    fast_enough = tail_min > float(min_sustained_decode_tok_s)
+    passed = bool(long_enough and fast_enough and no_loop and clean_tool_calls)
+    score = round(min(1.0, decode_tokens / float(target_decode_tokens)), 4) if no_loop else 0.0
+    observed_ctx = response.metrics.context_tokens if response.metrics.context_tokens > 0 else estimated_prompt_tokens
+
+    return [
+        TaskResult(
+            task_id=task_id,
+            category="sustained_decode",
+            passed=passed,
+            score=score,
+            turns=1,
+            clean_tool_calls=clean_tool_calls,
+            tool_call_errors=tool_call_errors,
+            loop_result=loop_result,
+            metrics=[response.metrics],
+            details={
+                "target_context_tokens": target_context_tokens,
+                "estimated_prompt_tokens": estimated_prompt_tokens,
+                "context_tokens": observed_ctx,
+                "target_decode_tokens": int(target_decode_tokens),
+                "min_decode_tokens": SUSTAINED_DECODE_MIN_TOKENS,
+                "decode_tokens": decode_tokens,
+                "prefill_tok_s": response.metrics.prefill_tok_s,
+                "decode_tok_s": response.metrics.decode_tok_s,
+                "sustained_decode_tok_s": tail_min,
+                "tail_min_decode_tok_s": tail_min,
+                "tail_window_count": len(tail_chunks),
+                "chunk_window_count": len(chunks),
+                "min_sustained_decode_tok_s": float(min_sustained_decode_tok_s),
+                "ttft_ms": response.metrics.ttft_ms,
+                "haystack_gen_ms": meta["generation_ms"],
+            },
+        )
+    ]

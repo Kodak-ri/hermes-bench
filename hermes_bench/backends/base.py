@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import time
 import urllib.error
 import urllib.request
@@ -141,8 +142,17 @@ def _parse_tool_call_obj(raw_tc: Dict[str, Any], fallback_idx: int) -> ToolCall:
         )
 
 
+DEFAULT_TIMEOUT_S = 600.0
+
+
 class OpenAICompatibleBackend:
-    """Pure-stdlib OpenAI-compatible HTTP client (llama.cpp server, vLLM, Ollama, etc.)."""
+    """Pure-stdlib OpenAI-compatible HTTP client (llama.cpp server, vLLM, Ollama, etc.).
+
+    ``timeout_s`` defaults to 600s: a 64K prefill plus a 512-1024 token
+    sustained decode on an 8 GB card legitimately takes minutes, so the old
+    120s default aborted valid runs. It is the per-request socket timeout
+    handed to ``urllib.request.urlopen``.
+    """
 
     def __init__(
         self,
@@ -150,15 +160,22 @@ class OpenAICompatibleBackend:
         base_url: str = "http://127.0.0.1:8080/v1",
         model: str = "local-model",
         api_key: Optional[str] = None,
-        timeout_s: float = 120.0,
+        timeout_s: float = DEFAULT_TIMEOUT_S,
         stream: bool = True,
-        chunk_window_tokens: int = 8,
+        chunk_window_tokens: int = 32,
         name: Optional[str] = None,
     ) -> None:
+        if (
+            isinstance(timeout_s, bool)
+            or not isinstance(timeout_s, (int, float))
+            or not math.isfinite(float(timeout_s))
+            or float(timeout_s) <= 0.0
+        ):
+            raise ValueError("timeout_s must be a positive finite number of seconds.")
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.api_key = api_key
-        self.timeout_s = timeout_s
+        self.timeout_s = float(timeout_s)
         self.stream = stream
         self.chunk_window_tokens = max(4, chunk_window_tokens)
         self.name = name or f"openai_compat:{model}"

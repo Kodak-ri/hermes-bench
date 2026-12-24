@@ -24,12 +24,12 @@
         "code_edit_pass_rate": -1.0,
         "long_context_recall": -0.8333,
         "loop_incidents": 2.0,
-        "peak_ram_mb": 3989.89,
-        "peak_vram_mb": 1724.36,
-        "prefill_tok_s_64k": -109.4,
-        "sustained_decode_tok_s_64k": -8.192,
+        "peak_ram_mb": 2789.89,
+        "peak_vram_mb": 1720.81,
+        "prefill_tok_s_64k": -109.442,
+        "sustained_decode_tok_s_64k": null,
         "tool_calling_pass_rate": -1.0,
-        "ttft_ms_64k": 219191.25
+        "ttft_ms_64k": 219106.68
       },
       "profile_id": "pack-of-pups",
       "run_id": "pack-of-pups_bad_mock_s42"
@@ -40,12 +40,12 @@
         "code_edit_pass_rate": -1.0,
         "long_context_recall": -0.8333,
         "loop_incidents": 2.0,
-        "peak_ram_mb": 3989.89,
-        "peak_vram_mb": 1724.36,
-        "prefill_tok_s_64k": -109.4,
-        "sustained_decode_tok_s_64k": -8.192,
+        "peak_ram_mb": 2789.89,
+        "peak_vram_mb": 1720.81,
+        "prefill_tok_s_64k": -109.442,
+        "sustained_decode_tok_s_64k": null,
         "tool_calling_pass_rate": -1.0,
-        "ttft_ms_64k": 219191.25
+        "ttft_ms_64k": 219106.68
       },
       "profile_id": "puli",
       "run_id": "puli_bad_mock_s42"
@@ -80,13 +80,13 @@
     {
       "gate": "sustained_decode_64k",
       "profile_id": "pack-of-pups",
-      "reason": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
+      "reason": "No qualifying >=64K sustained decode metrics found (requires a sustained_decode long-generation task with effective context >= 62259 and decode_tokens >= 512; rejected short_ctx=0, tiny_decode=1).",
       "run_id": "pack-of-pups_bad_mock_s42"
     },
     {
       "gate": "sustained_decode_64k",
       "profile_id": "puli",
-      "reason": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
+      "reason": "No qualifying >=64K sustained decode metrics found (requires a sustained_decode long-generation task with effective context >= 62259 and decode_tokens >= 512; rejected short_ctx=0, tiny_decode=1).",
       "run_id": "puli_bad_mock_s42"
     },
     {
@@ -116,20 +116,20 @@
     {
       "gate": "hardware_budget",
       "profile_id": "pack-of-pups",
-      "reason": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+      "reason": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 7168.0 MB (flag=False)",
       "run_id": "pack-of-pups_bad_mock_s42"
     },
     {
       "gate": "hardware_budget",
       "profile_id": "puli",
-      "reason": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+      "reason": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 7168.0 MB (flag=False)",
       "run_id": "puli_bad_mock_s42"
     }
   ],
   "gate_matrix": {
     "clean_tool_calls": [
       {
-        "message": "All 3/3 tool_calling tasks passed with 0 tool call errors across 11 tasks.",
+        "message": "All 3/3 tool_calling tasks passed with 0 tool call errors across 12 tasks.",
         "observed": {
           "dirty_tasks": 0,
           "tool_call_errors": 0,
@@ -190,48 +190,51 @@
     ],
     "hardware_budget": [
       {
-        "message": "Hardware within budget (12 samples, source=mock:rtx3060ti_in_budget): peak VRAM 6918.7/8192.0 MB, peak RAM 11201.0/16384.0 MB.",
+        "message": "Hardware within budget (14 samples, source=mock:rtx3060ti_in_budget): peak VRAM 6922.2/7168.0 MB, peak RAM 11201.0/14336.0 MB.",
         "observed": {
           "peak_ram_mb": 11200.96,
-          "peak_vram_mb": 6918.69,
-          "samples_count": 12
+          "peak_vram_mb": 6922.24,
+          "samples_count": 14,
+          "telemetry_valid": true
         },
         "passed": true,
         "run_id": "qwen3.6-baseline_good_mock_s42",
         "threshold": {
           "min_samples": 1,
-          "target_ram_mb": 16384.0,
-          "target_vram_mb": 8192.0
+          "target_ram_mb": 14336.0,
+          "target_vram_mb": 7168.0
         }
       },
       {
-        "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+        "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 7168.0 MB (flag=False)",
         "observed": {
-          "peak_ram_mb": 15190.85,
+          "peak_ram_mb": 13990.85,
           "peak_vram_mb": 8643.05,
-          "samples_count": 12
+          "samples_count": 13,
+          "telemetry_valid": true
         },
         "passed": false,
         "run_id": "pack-of-pups_bad_mock_s42",
         "threshold": {
           "min_samples": 1,
-          "target_ram_mb": 16384.0,
-          "target_vram_mb": 8192.0
+          "target_ram_mb": 14336.0,
+          "target_vram_mb": 7168.0
         }
       },
       {
-        "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+        "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 7168.0 MB (flag=False)",
         "observed": {
-          "peak_ram_mb": 15190.85,
+          "peak_ram_mb": 13990.85,
           "peak_vram_mb": 8643.05,
-          "samples_count": 12
+          "samples_count": 13,
+          "telemetry_valid": true
         },
         "passed": false,
         "run_id": "puli_bad_mock_s42",
         "threshold": {
           "min_samples": 1,
-          "target_ram_mb": 16384.0,
-          "target_vram_mb": 8192.0
+          "target_ram_mb": 14336.0,
+          "target_vram_mb": 7168.0
         }
       }
     ],
@@ -260,7 +263,7 @@
     ],
     "no_reasoning_loop": [
       {
-        "message": "0 loop or token-limit incidents across 11 tasks.",
+        "message": "0 loop or token-limit incidents across 12 tasks.",
         "observed": 0,
         "passed": true,
         "run_id": "qwen3.6-baseline_good_mock_s42",
@@ -283,22 +286,22 @@
     ],
     "sustained_decode_64k": [
       {
-        "message": "Sustained decode at >=64K (62259+ eff ctx, >=16 tok): 19.25 tok/s (mean=19.26, median=19.25, min=19.02, n=6) > 15.00 tok/s.",
-        "observed": 19.248,
+        "message": "Sustained decode at >=64K (long-generation task, 62259+ eff ctx, >=512 tok, tail-window minimum): 19.34 tok/s (mean=19.34, median=19.34, min=19.34, n=1) > 15.00 tok/s.",
+        "observed": 19.343,
         "passed": true,
         "run_id": "qwen3.6-baseline_good_mock_s42",
         "threshold": "> 15.00 tok/s"
       },
       {
-        "message": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
-        "observed": 11.056,
+        "message": "No qualifying >=64K sustained decode metrics found (requires a sustained_decode long-generation task with effective context >= 62259 and decode_tokens >= 512; rejected short_ctx=0, tiny_decode=1).",
+        "observed": null,
         "passed": false,
         "run_id": "pack-of-pups_bad_mock_s42",
         "threshold": "> 15.00 tok/s"
       },
       {
-        "message": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
-        "observed": 11.056,
+        "message": "No qualifying >=64K sustained decode metrics found (requires a sustained_decode long-generation task with effective context >= 62259 and decode_tokens >= 512; rejected short_ctx=0, tiny_decode=1).",
+        "observed": null,
         "passed": false,
         "run_id": "puli_bad_mock_s42",
         "threshold": "> 15.00 tok/s"
@@ -318,35 +321,35 @@
     {
       "backend_name": "good_mock",
       "git_branch": "feat/hermes-local-benchmark",
-      "git_commit": "7a5ec52",
-      "hardware_samples": 12,
+      "git_commit": "eee2bb7",
+      "hardware_samples": 14,
       "hardware_source": "mock:rtx3060ti_in_budget",
       "run_id": "qwen3.6-baseline_good_mock_s42",
       "seed": 42,
       "target_context_tokens": 65536,
-      "timestamp_utc": "2026-12-24T15:26:22Z"
+      "timestamp_utc": "2026-12-24T22:32:47Z"
     },
     {
       "backend_name": "bad_mock",
       "git_branch": "feat/hermes-local-benchmark",
-      "git_commit": "7a5ec52",
-      "hardware_samples": 12,
+      "git_commit": "eee2bb7",
+      "hardware_samples": 13,
       "hardware_source": "mock:rtx3060ti_vram_spillover",
       "run_id": "pack-of-pups_bad_mock_s42",
       "seed": 42,
       "target_context_tokens": 65536,
-      "timestamp_utc": "2026-12-24T15:26:23Z"
+      "timestamp_utc": "2026-12-24T22:32:48Z"
     },
     {
       "backend_name": "bad_mock",
       "git_branch": "feat/hermes-local-benchmark",
-      "git_commit": "7a5ec52",
-      "hardware_samples": 12,
+      "git_commit": "eee2bb7",
+      "hardware_samples": 13,
       "hardware_source": "mock:rtx3060ti_vram_spillover",
       "run_id": "puli_bad_mock_s42",
       "seed": 42,
       "target_context_tokens": 65536,
-      "timestamp_utc": "2026-12-24T15:26:24Z"
+      "timestamp_utc": "2026-12-24T22:32:49Z"
     }
   ],
   "runs": [
@@ -354,7 +357,7 @@
       "backend_name": "good_mock",
       "gates": {
         "clean_tool_calls": {
-          "message": "All 3/3 tool_calling tasks passed with 0 tool call errors across 11 tasks.",
+          "message": "All 3/3 tool_calling tasks passed with 0 tool call errors across 12 tasks.",
           "observed": {
             "dirty_tasks": 0,
             "tool_call_errors": 0,
@@ -371,17 +374,18 @@
           "threshold": 1.0
         },
         "hardware_budget": {
-          "message": "Hardware within budget (12 samples, source=mock:rtx3060ti_in_budget): peak VRAM 6918.7/8192.0 MB, peak RAM 11201.0/16384.0 MB.",
+          "message": "Hardware within budget (14 samples, source=mock:rtx3060ti_in_budget): peak VRAM 6922.2/7168.0 MB, peak RAM 11201.0/14336.0 MB.",
           "observed": {
             "peak_ram_mb": 11200.96,
-            "peak_vram_mb": 6918.69,
-            "samples_count": 12
+            "peak_vram_mb": 6922.24,
+            "samples_count": 14,
+            "telemetry_valid": true
           },
           "passed": true,
           "threshold": {
             "min_samples": 1,
-            "target_ram_mb": 16384.0,
-            "target_vram_mb": 8192.0
+            "target_ram_mb": 14336.0,
+            "target_vram_mb": 7168.0
           }
         },
         "long_context_recall": {
@@ -391,14 +395,14 @@
           "threshold": 0.9
         },
         "no_reasoning_loop": {
-          "message": "0 loop or token-limit incidents across 11 tasks.",
+          "message": "0 loop or token-limit incidents across 12 tasks.",
           "observed": 0,
           "passed": true,
           "threshold": 0
         },
         "sustained_decode_64k": {
-          "message": "Sustained decode at >=64K (62259+ eff ctx, >=16 tok): 19.25 tok/s (mean=19.26, median=19.25, min=19.02, n=6) > 15.00 tok/s.",
-          "observed": 19.248,
+          "message": "Sustained decode at >=64K (long-generation task, 62259+ eff ctx, >=512 tok, tail-window minimum): 19.34 tok/s (mean=19.34, median=19.34, min=19.34, n=1) > 15.00 tok/s.",
+          "observed": 19.343,
           "passed": true,
           "threshold": "> 15.00 tok/s"
         }
@@ -412,39 +416,42 @@
       "reproducibility": {
         "backend_name": "good_mock",
         "git_branch": "feat/hermes-local-benchmark",
-        "git_commit": "7a5ec52",
-        "hardware_samples": 12,
+        "git_commit": "eee2bb7",
+        "hardware_samples": 14,
         "hardware_source": "mock:rtx3060ti_in_budget",
         "run_id": "qwen3.6-baseline_good_mock_s42",
         "seed": 42,
         "target_context_tokens": 65536,
-        "timestamp_utc": "2026-12-24T15:26:22Z"
+        "timestamp_utc": "2026-12-24T22:32:47Z"
       },
       "run_id": "qwen3.6-baseline_good_mock_s42",
       "summary_metrics": {
-        "avg_decode_tok_s": 35.657,
-        "avg_prefill_tok_s": 327.875,
-        "avg_ram_mb": 9017.82,
-        "avg_vram_mb": 5796.74,
+        "avg_decode_tok_s": 34.96,
+        "avg_prefill_tok_s": 324.242,
+        "avg_ram_mb": 9012.72,
+        "avg_vram_mb": 5794.53,
         "code_edit_pass_rate": 1.0,
         "gates_passed": 6,
         "gates_total": 6,
+        "hardware_background_samples": 1,
+        "hardware_sample_interval_s": 0.35,
+        "hardware_telemetry_valid": true,
         "long_context_recall": 1.0,
         "loop_incidents": 0,
-        "min_sustained_decode_tok_s_64k": 19.023,
+        "min_sustained_decode_tok_s_64k": 19.343,
         "observation_mode": false,
         "overall_task_pass_rate": 1.0,
-        "passed_tasks": 11,
+        "passed_tasks": 12,
         "peak_ram_mb": 11200.96,
-        "peak_vram_mb": 6918.69,
-        "prefill_tok_s_64k": 243.664,
+        "peak_vram_mb": 6922.24,
+        "prefill_tok_s_64k": 243.757,
         "profile_status": "baseline",
-        "qualifying_64k_metrics_count": 6,
-        "sustained_decode_tok_s_64k": 19.248,
+        "qualifying_64k_metrics_count": 1,
+        "sustained_decode_tok_s_64k": 19.343,
         "tool_call_error_count": 0,
         "tool_calling_pass_rate": 1.0,
-        "total_tasks": 11,
-        "ttft_ms_64k": 269026.09
+        "total_tasks": 12,
+        "ttft_ms_64k": 268921.69
       },
       "verdict": "PASS"
     },
@@ -469,17 +476,18 @@
           "threshold": 1.0
         },
         "hardware_budget": {
-          "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+          "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 7168.0 MB (flag=False)",
           "observed": {
-            "peak_ram_mb": 15190.85,
+            "peak_ram_mb": 13990.85,
             "peak_vram_mb": 8643.05,
-            "samples_count": 12
+            "samples_count": 13,
+            "telemetry_valid": true
           },
           "passed": false,
           "threshold": {
             "min_samples": 1,
-            "target_ram_mb": 16384.0,
-            "target_vram_mb": 8192.0
+            "target_ram_mb": 14336.0,
+            "target_vram_mb": 7168.0
           }
         },
         "long_context_recall": {
@@ -495,8 +503,8 @@
           "threshold": 0
         },
         "sustained_decode_64k": {
-          "message": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
-          "observed": 11.056,
+          "message": "No qualifying >=64K sustained decode metrics found (requires a sustained_decode long-generation task with effective context >= 62259 and decode_tokens >= 512; rejected short_ctx=0, tiny_decode=1).",
+          "observed": null,
           "passed": false,
           "threshold": "> 15.00 tok/s"
         }
@@ -506,43 +514,46 @@
       "profile_id": "pack-of-pups",
       "profile_name": "Pack of Pups",
       "profile_status": "candidate",
-      "quantization": "Q4_K_M",
+      "quantization": "ternary",
       "reproducibility": {
         "backend_name": "bad_mock",
         "git_branch": "feat/hermes-local-benchmark",
-        "git_commit": "7a5ec52",
-        "hardware_samples": 12,
+        "git_commit": "eee2bb7",
+        "hardware_samples": 13,
         "hardware_source": "mock:rtx3060ti_vram_spillover",
         "run_id": "pack-of-pups_bad_mock_s42",
         "seed": 42,
         "target_context_tokens": 65536,
-        "timestamp_utc": "2026-12-24T15:26:23Z"
+        "timestamp_utc": "2026-12-24T22:32:48Z"
       },
       "run_id": "pack-of-pups_bad_mock_s42",
       "summary_metrics": {
-        "avg_decode_tok_s": 25.314,
-        "avg_prefill_tok_s": 225.303,
-        "avg_ram_mb": 12696.63,
-        "avg_vram_mb": 7251.27,
+        "avg_decode_tok_s": 24.488,
+        "avg_prefill_tok_s": 219.969,
+        "avg_ram_mb": 11687.16,
+        "avg_vram_mb": 7358.6,
         "code_edit_pass_rate": 0.0,
         "gates_passed": 0,
         "gates_total": 6,
+        "hardware_background_samples": 0,
+        "hardware_sample_interval_s": 0.35,
+        "hardware_telemetry_valid": true,
         "long_context_recall": 0.1667,
         "loop_incidents": 2,
-        "min_sustained_decode_tok_s_64k": 10.926,
+        "min_sustained_decode_tok_s_64k": null,
         "observation_mode": false,
-        "overall_task_pass_rate": 0.0909,
+        "overall_task_pass_rate": 0.0833,
         "passed_tasks": 1,
-        "peak_ram_mb": 15190.85,
+        "peak_ram_mb": 13990.85,
         "peak_vram_mb": 8643.05,
-        "prefill_tok_s_64k": 134.264,
+        "prefill_tok_s_64k": 134.315,
         "profile_status": "candidate",
-        "qualifying_64k_metrics_count": 6,
-        "sustained_decode_tok_s_64k": 11.056,
+        "qualifying_64k_metrics_count": 0,
+        "sustained_decode_tok_s_64k": null,
         "tool_call_error_count": 4,
         "tool_calling_pass_rate": 0.0,
-        "total_tasks": 11,
-        "ttft_ms_64k": 488217.34
+        "total_tasks": 12,
+        "ttft_ms_64k": 488028.37
       },
       "verdict": "FAIL"
     },
@@ -567,17 +578,18 @@
           "threshold": 1.0
         },
         "hardware_budget": {
-          "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+          "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 7168.0 MB (flag=False)",
           "observed": {
-            "peak_ram_mb": 15190.85,
+            "peak_ram_mb": 13990.85,
             "peak_vram_mb": 8643.05,
-            "samples_count": 12
+            "samples_count": 13,
+            "telemetry_valid": true
           },
           "passed": false,
           "threshold": {
             "min_samples": 1,
-            "target_ram_mb": 16384.0,
-            "target_vram_mb": 8192.0
+            "target_ram_mb": 14336.0,
+            "target_vram_mb": 7168.0
           }
         },
         "long_context_recall": {
@@ -593,8 +605,8 @@
           "threshold": 0
         },
         "sustained_decode_64k": {
-          "message": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
-          "observed": 11.056,
+          "message": "No qualifying >=64K sustained decode metrics found (requires a sustained_decode long-generation task with effective context >= 62259 and decode_tokens >= 512; rejected short_ctx=0, tiny_decode=1).",
+          "observed": null,
           "passed": false,
           "threshold": "> 15.00 tok/s"
         }
@@ -604,43 +616,46 @@
       "profile_id": "puli",
       "profile_name": "Puli",
       "profile_status": "observation",
-      "quantization": "Q4_K_M",
+      "quantization": "ternary",
       "reproducibility": {
         "backend_name": "bad_mock",
         "git_branch": "feat/hermes-local-benchmark",
-        "git_commit": "7a5ec52",
-        "hardware_samples": 12,
+        "git_commit": "eee2bb7",
+        "hardware_samples": 13,
         "hardware_source": "mock:rtx3060ti_vram_spillover",
         "run_id": "puli_bad_mock_s42",
         "seed": 42,
         "target_context_tokens": 65536,
-        "timestamp_utc": "2026-12-24T15:26:24Z"
+        "timestamp_utc": "2026-12-24T22:32:49Z"
       },
       "run_id": "puli_bad_mock_s42",
       "summary_metrics": {
-        "avg_decode_tok_s": 25.314,
-        "avg_prefill_tok_s": 225.303,
-        "avg_ram_mb": 12696.63,
-        "avg_vram_mb": 7251.27,
+        "avg_decode_tok_s": 24.488,
+        "avg_prefill_tok_s": 219.969,
+        "avg_ram_mb": 11687.16,
+        "avg_vram_mb": 7358.6,
         "code_edit_pass_rate": 0.0,
         "gates_passed": 0,
         "gates_total": 6,
+        "hardware_background_samples": 0,
+        "hardware_sample_interval_s": 0.35,
+        "hardware_telemetry_valid": true,
         "long_context_recall": 0.1667,
         "loop_incidents": 2,
-        "min_sustained_decode_tok_s_64k": 10.926,
+        "min_sustained_decode_tok_s_64k": null,
         "observation_mode": true,
-        "overall_task_pass_rate": 0.0909,
+        "overall_task_pass_rate": 0.0833,
         "passed_tasks": 1,
-        "peak_ram_mb": 15190.85,
+        "peak_ram_mb": 13990.85,
         "peak_vram_mb": 8643.05,
-        "prefill_tok_s_64k": 134.264,
+        "prefill_tok_s_64k": 134.315,
         "profile_status": "observation",
-        "qualifying_64k_metrics_count": 6,
-        "sustained_decode_tok_s_64k": 11.056,
+        "qualifying_64k_metrics_count": 0,
+        "sustained_decode_tok_s_64k": null,
         "tool_call_error_count": 4,
         "tool_calling_pass_rate": 0.0,
-        "total_tasks": 11,
-        "ttft_ms_64k": 488217.34
+        "total_tasks": 12,
+        "ttft_ms_64k": 488028.37
       },
       "verdict": "FAIL"
     }
@@ -862,6 +877,33 @@
         }
       },
       "task_id": "loop_stress_reasoning_discipline"
+    },
+    {
+      "category": "sustained_decode",
+      "results": {
+        "pack-of-pups_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0703,
+          "tool_call_error_count": 0
+        },
+        "puli_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0703,
+          "tool_call_error_count": 0
+        },
+        "qwen3.6-baseline_good_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        }
+      },
+      "task_id": "decode_64k_long"
     },
     {
       "category": "tool_calling",

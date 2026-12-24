@@ -9,7 +9,12 @@ from pathlib import Path
 from typing import Any, List, Optional, Sequence, Tuple
 
 from hermes_bench.backends.base import OpenAICompatibleBackend
-from hermes_bench.hardware import MockHardwareSampler, SystemHardwareSampler
+from hermes_bench.hardware import (
+    DEFAULT_SAMPLE_INTERVAL_S,
+    MockHardwareSampler,
+    PeriodicHardwareSampler,
+    SystemHardwareSampler,
+)
 from hermes_bench.loop_detector import LoopDetector, run_loop_stress_suite
 from hermes_bench.reporting.evaluator import evaluate_run
 from hermes_bench.schemas import (
@@ -20,12 +25,21 @@ from hermes_bench.schemas import (
     TaskResult,
 )
 from hermes_bench.tasks.code_edit import run_code_edit_suite
-from hermes_bench.tasks.long_context import run_long_context_suite
+from hermes_bench.tasks.long_context import (
+    run_long_context_suite,
+    run_sustained_decode_suite,
+)
 from hermes_bench.tasks.tool_calling import run_tool_calling_suite
 
 
 SCHEMA_VERSION = "1.0.0"
-DEFAULT_SUITES: Tuple[str, ...] = ("tool_calling", "code_edit", "long_context", "loop_stress")
+DEFAULT_SUITES: Tuple[str, ...] = (
+    "tool_calling",
+    "code_edit",
+    "long_context",
+    "sustained_decode",
+    "loop_stress",
+)
 
 
 def _get_git_metadata(cwd: Optional[Path] = None) -> Tuple[str, str]:
@@ -92,59 +106,96 @@ def run_benchmark(
     run_id: Optional[str] = None,
     suites: Optional[Sequence[str]] = None,
     long_context_depths: Optional[List[float]] = None,
+    hardware_sample_interval_s: float = DEFAULT_SAMPLE_INTERVAL_S,
 ) -> RunReport:
-    """Execute the full Hermes benchmark suite and return a structured RunReport."""
+    """Execute the full Hermes benchmark suite and return a structured RunReport.
+
+    Hardware is sampled from a background thread every
+    ``hardware_sample_interval_s`` seconds (default 0.35s, inside the
+    250-500 ms band) for the whole run, so peaks that only occur during a
+    generation are recorded; explicit per-task samples are kept as well.
+    """
     selected_suites = tuple(suites) if suites is not None else DEFAULT_SUITES
     target_ctx = profile.target_context_tokens if context_tokens is None else int(context_tokens)
-    sampler = hardware_sampler if hardware_sampler is not None else _default_hardware_sampler(backend, seed)
+    base_sampler = hardware_sampler if hardware_sampler is not None else _default_hardware_sampler(backend, seed)
+    sampler = PeriodicHardwareSampler(base_sampler, interval_s=hardware_sample_interval_s)
 
     loop_detector = LoopDetector(
         max_reasoning_tokens=profile.max_reasoning_tokens,
         max_output_tokens=profile.max_output_tokens,
     )
 
-    # Initial idle/loaded-model sample
-    sampler.sample(context_tokens=0)
-
     all_tasks: List[TaskResult] = []
 
-    if "tool_calling" in selected_suites:
-        tc_tasks = run_tool_calling_suite(backend, loop_detector, seed=seed)
-        all_tasks.extend(tc_tasks)
-        _sample_for_tasks(sampler, tc_tasks)
+    with sampler:
+        # Initial idle/loaded-model sample, then background sampling runs
+        # concurrently with every suite below.
+        sampler.sample(context_tokens=0)
 
-    if "code_edit" in selected_suites:
-        ce_tasks = run_code_edit_suite(
-            backend,
-            loop_detector,
-            seed=seed,
-            fixture_dir=fixture_dir,
-        )
-        all_tasks.extend(ce_tasks)
-        _sample_for_tasks(sampler, ce_tasks)
+        if "tool_calling" in selected_suites:
+            sampler.set_context_tokens(0)
+            tc_tasks = run_tool_calling_suite(backend, loop_detector, seed=seed)
+            all_tasks.extend(tc_tasks)
+            _sample_for_tasks(sampler, tc_tasks)
 
-    if "long_context" in selected_suites:
-        lc_tasks = run_long_context_suite(
-            backend,
-            loop_detector,
-            target_context_tokens=target_ctx,
-            depths=long_context_depths,
-            seed=seed,
-        )
-        all_tasks.extend(lc_tasks)
-        _sample_for_tasks(sampler, lc_tasks)
+        if "code_edit" in selected_suites:
+            sampler.set_context_tokens(0)
+            ce_tasks = run_code_edit_suite(
+                backend,
+                loop_detector,
+                seed=seed,
+                fixture_dir=fixture_dir,
+            )
+            all_tasks.extend(ce_tasks)
+            _sample_for_tasks(sampler, ce_tasks)
 
-    if "loop_stress" in selected_suites:
-        ls_tasks = run_loop_stress_suite(backend, loop_detector, seed=seed)
-        all_tasks.extend(ls_tasks)
-        _sample_for_tasks(sampler, ls_tasks)
+        if "long_context" in selected_suites:
+            # Tell the (mock) sampler the 64K load is active so background
+            # samples during the suite reflect peak KV-cache pressure.
+            sampler.set_context_tokens(target_ctx)
+            lc_tasks = run_long_context_suite(
+                backend,
+                loop_detector,
+                target_context_tokens=target_ctx,
+                depths=long_context_depths,
+                seed=seed,
+            )
+            all_tasks.extend(lc_tasks)
+            _sample_for_tasks(sampler, lc_tasks)
+
+        if "sustained_decode" in selected_suites:
+            sampler.set_context_tokens(target_ctx)
+            sd_tasks = run_sustained_decode_suite(
+                backend,
+                loop_detector,
+                target_context_tokens=target_ctx,
+                seed=seed,
+                min_sustained_decode_tok_s=profile.min_sustained_decode_tok_s_at_64k,
+            )
+            all_tasks.extend(sd_tasks)
+            _sample_for_tasks(sampler, sd_tasks)
+
+        if "loop_stress" in selected_suites:
+            sampler.set_context_tokens(0)
+            ls_tasks = run_loop_stress_suite(backend, loop_detector, seed=seed)
+            all_tasks.extend(ls_tasks)
+            _sample_for_tasks(sampler, ls_tasks)
 
     hardware_summary = sampler.summarize(
         target_vram_mb=profile.target_vram_mb,
         target_ram_mb=profile.target_ram_mb,
     )
 
-    overall_passed, gates, summary_metrics = evaluate_run(profile, all_tasks, hardware_summary)
+    overall_passed, gates, summary_metrics = evaluate_run(
+        profile,
+        all_tasks,
+        hardware_summary,
+        require_real_telemetry=isinstance(backend, OpenAICompatibleBackend),
+    )
+    summary_metrics["hardware_background_samples"] = sampler.background_samples
+    summary_metrics["hardware_sample_interval_s"] = sampler.interval_s
+    if sampler.errors:
+        summary_metrics["hardware_sampler_errors"] = list(sampler.errors)
     git_branch, git_commit = _get_git_metadata()
     resolved_run_id = _sanitize_run_id(run_id or f"{profile.id}_{backend.name}_s{seed}")
     timestamp_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

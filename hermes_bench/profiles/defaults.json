@@ -6,10 +6,10 @@
       "display_name": "Qwen3.6 baseline",
       "status": "baseline",
       "quantization": "Q4_K_M",
-      "notes": "Reference baseline profile for Hermes local agent workloads at 64K context on RTX 3060 Ti (8 GB VRAM) + 16 GB system RAM.",
+      "notes": "Reference baseline profile for Hermes local agent workloads at 64K context on RTX 3060 Ti (8 GB VRAM) + 16 GB system RAM. Gate budgets: 7168 MB VRAM / 14336 MB RAM (physical totals 8192/16384 MB).",
       "target_context_tokens": 65536,
-      "target_vram_mb": 8192.0,
-      "target_ram_mb": 16384.0,
+      "target_vram_mb": 7168.0,
+      "target_ram_mb": 14336.0,
       "min_sustained_decode_tok_s_at_64k": 15.0,
       "require_clean_tool_calls": true,
       "require_no_loop": true,
@@ -26,11 +26,11 @@
       "id": "pack-of-pups",
       "display_name": "Pack of Pups",
       "status": "candidate",
-      "quantization": "Q4_K_M",
-      "notes": "Candidate local agent model evaluated against Qwen3.6 baseline across tool calling, code editing, loop resistance, and 64K sustained decode.",
+      "quantization": "ternary",
+      "notes": "Ternary-quantized candidate (not Q4_K_M) evaluated against Qwen3.6 baseline across tool calling, code editing, loop resistance, and 64K sustained decode. Gate budgets: 7168 MB VRAM / 14336 MB RAM (physical totals 8192/16384 MB).",
       "target_context_tokens": 65536,
-      "target_vram_mb": 8192.0,
-      "target_ram_mb": 16384.0,
+      "target_vram_mb": 7168.0,
+      "target_ram_mb": 14336.0,
       "min_sustained_decode_tok_s_at_64k": 15.0,
       "require_clean_tool_calls": true,
       "require_no_loop": true,
@@ -40,7 +40,8 @@
       "max_output_tokens": 4096,
       "extra": {
         "hardware_target": "RTX 3060 Ti 8GB + 16GB RAM",
-        "role": "candidate"
+        "role": "candidate",
+        "quantization_kind": "ternary"
       }
     },
     {
@@ -50,8 +51,8 @@
       "quantization": "Q4_K_M",
       "notes": "Candidate local model evaluated for clean multi-turn tool calling, code editing, and >15 tok/s sustained decode at 64K context.",
       "target_context_tokens": 65536,
-      "target_vram_mb": 8192.0,
-      "target_ram_mb": 16384.0,
+      "target_vram_mb": 7168.0,
+      "target_ram_mb": 14336.0,
       "min_sustained_decode_tok_s_at_64k": 15.0,
       "require_clean_tool_calls": true,
       "require_no_loop": true,
@@ -71,8 +72,29 @@
       "quantization": "IQ3_M",
       "notes": "3-bit importance-quantized candidate targeting tight VRAM footprint within 8 GB RTX 3060 Ti budget at 64K context.",
       "target_context_tokens": 65536,
-      "target_vram_mb": 8192.0,
-      "target_ram_mb": 16384.0,
+      "target_vram_mb": 7168.0,
+      "target_ram_mb": 14336.0,
+      "min_sustained_decode_tok_s_at_64k": 15.0,
+      "require_clean_tool_calls": true,
+      "require_no_loop": true,
+      "min_code_edit_pass_rate": 1.0,
+      "min_long_context_recall": 0.9,
+      "max_reasoning_tokens": 2048,
+      "max_output_tokens": 4096,
+      "extra": {
+        "hardware_target": "RTX 3060 Ti 8GB + 16GB RAM",
+        "role": "candidate"
+      }
+    },
+    {
+      "id": "glimmer-1.5-iq3",
+      "display_name": "Glimmer 1.5 IQ3",
+      "status": "candidate",
+      "quantization": "IQ3",
+      "notes": "Glimmer 1.5 IQ3 candidate evaluated against Qwen3.6 baseline across tool calling, code editing, loop resistance, and 64K sustained decode. Gate budgets: 7168 MB VRAM / 14336 MB RAM (physical totals 8192/16384 MB).",
+      "target_context_tokens": 65536,
+      "target_vram_mb": 7168.0,
+      "target_ram_mb": 14336.0,
       "min_sustained_decode_tok_s_at_64k": 15.0,
       "require_clean_tool_calls": true,
       "require_no_loop": true,
@@ -89,11 +111,11 @@
       "id": "puli",
       "display_name": "Puli",
       "status": "observation",
-      "quantization": "Q4_K_M",
-      "notes": "Perfil em observação (under observation): monitorado experimentalmente, mas sujeito integralmente a todos os critérios rígidos de corte sem exceções.",
+      "quantization": "ternary",
+      "notes": "Perfil em observação (under observation): modelo ternário (não Q4_K_M), monitorado experimentalmente, mas sujeito integralmente a todos os critérios rígidos de corte sem exceções. Tetos do gate: 7168 MB VRAM / 14336 MB RAM (totais físicos 8192/16384 MB).",
       "target_context_tokens": 65536,
-      "target_vram_mb": 8192.0,
-      "target_ram_mb": 16384.0,
+      "target_vram_mb": 7168.0,
+      "target_ram_mb": 14336.0,
       "min_sustained_decode_tok_s_at_64k": 15.0,
       "require_clean_tool_calls": true,
       "require_no_loop": true,
@@ -104,7 +126,8 @@
       "extra": {
         "hardware_target": "RTX 3060 Ti 8GB + 16GB RAM",
         "observation_label": "em observação",
-        "role": "observation"
+        "role": "observation",
+        "quantization_kind": "ternary"
       }
     }
   ]

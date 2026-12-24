@@ -15,7 +15,7 @@ Este documento detalha o desenho interno, os contratos de dados, a separação d
 ## 2. Separação de Prefill, TTFT e Decode Sustentado
 
 ### `OpenAICompatibleBackend` ([`hermes_bench/backends/base.py`](../hermes_bench/backends/base.py))
-- Comunica-se com qualquer servidor local OpenAI-compatível (`llama-server`, `vLLM`, `Ollama`) via `urllib.request` com `stream=True` (Server-Sent Events).
+- Comunica-se com qualquer servidor local OpenAI-compatível (`llama-server`, `vLLM`, `Ollama`) via `urllib.request` com `stream=True` (Server-Sent Events). Timeout por requisição configurável (`--timeout` na CLI, default `600`s — prefill de 64K + decode longo em 8 GB leva minutos).
 - **Prefill / TTFT:** mede o intervalo desde o envio da requisição até o primeiro chunk útil (`ttft_ms`), usando `timings.prompt_ms` / `prompt_n` quando expostos pelo servidor (ex.: `llama.cpp`) ou fallback determinístico a partir do `ttft_ms`.
 - **Decode sustentado:** registra o tempo após o primeiro token (`decode_ms`) e particiona o stream em janelas de tokens para popular `chunk_decode_tok_s`. Isso permite detectar modelos que começam rápidos e degradam drasticamente ao longo da geração em contexto de 64K.
 
@@ -54,6 +54,7 @@ Implementado em [`hermes_bench/tasks/code_edit.py`](../hermes_bench/tasks/code_e
 Implementado em [`hermes_bench/tasks/long_context.py`](../hermes_bench/tasks/long_context.py):
 - Gera deterministicamente um corpus de logs de telemetria Hermes com exatamente `target_context_tokens` (padrão `65536`) em ~15 ms.
 - Avalia 5 profundidades individuais (`5%`, `25%`, `50%`, `75%`, `95%`) com distratores `ARCHIVED`/`SUPERSEDED` e 1 tarefa multi-agulha (`lc_64k_multi_needle`) combinando 3 shards `PRIMARY` (`10%`, `50%`, `90%`) com soma exata de `vram_cap_mb`.
+- Tarefa de **decode longo** `decode_64k_long` (categoria `sustained_decode`, mesmo haystack de 64K): pede um relatório estruturado de ~768 tokens (512–1024) e é a **única** fonte do gate `sustained_decode_64k`, pela taxa mínima das janelas da cauda.
 - Remove blocos `<think>...</think>` antes da pontuação para exigir que a resposta final ao usuário contenha os fatos corretos.
 
 ---
@@ -62,5 +63,7 @@ Implementado em [`hermes_bench/tasks/long_context.py`](../hermes_bench/tasks/lon
 
 Implementado em [`hermes_bench/hardware.py`](../hermes_bench/hardware.py):
 - Protocolo `HardwareSampler` com `sample(context_tokens)` e `summarize(target_vram_mb, target_ram_mb)`.
-- `MockHardwareSampler`: modela curvas realistas de crescimento de KV cache até 64K para **RTX 3060 Ti 8 GB (`8192 MB`) + 16 GB RAM (`16384 MB`)** nos presets `rtx3060ti_in_budget`, `rtx3060ti_vram_spillover`, `rtx3060ti_ram_spillover` e `rtx3060ti_both_spillover`.
-- `SystemHardwareSampler`: lê `/proc/meminfo` (RAM) e consulta `nvidia-smi` via `subprocess` com fallback seguro (`system:procfs_no_gpu`) quando não há GPU NVIDIA disponível.
+- Tetos de gate: pico de VRAM `<= 7168 MB` e pico de RAM `<= 14336 MB` (folga sobre os totais físicos 8192/16384 MB, que seguem como `*_total_mb` das amostras).
+- `PeriodicHardwareSampler`: envolve qualquer sampler e amostra **em thread a cada ~350 ms durante toda a execução** (acesso serializado por lock), registrando picos que só ocorrem no meio da geração; amostras explícitas por tarefa são mantidas.
+- `MockHardwareSampler`: modela curvas realistas de crescimento de KV cache até 64K nos presets `rtx3060ti_in_budget`, `rtx3060ti_vram_spillover`, `rtx3060ti_ram_spillover` e `rtx3060ti_both_spillover`, calibrados contra os tetos.
+- `SystemHardwareSampler`: lê `/proc/meminfo` (RAM) e consulta `nvidia-smi` via `subprocess`; sem GPU, a fonte vira `system:procfs_no_gpu` com VRAM `0.0` — telemetria ausente **invalida a rodada** no gate (sem exceção `no_gpu`), e o backend real exige telemetria do sistema (mock atrás de backend real também invalida).

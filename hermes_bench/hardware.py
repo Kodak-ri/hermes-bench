@@ -5,46 +5,54 @@ from __future__ import annotations
 import random
 import shutil
 import subprocess
+import threading
 import time
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
-from hermes_bench.schemas import HardwareSummary, MemorySample
+from hermes_bench.schemas import HardwareSampler, HardwareSummary, MemorySample
 
 
+# Physical totals of the target machine.
 RTX_3060_TI_VRAM_MB = 8192.0
 TARGET_SYSTEM_RAM_MB = 16384.0
+# Gate budgets (tetos): peaks must stay below these, leaving headroom for the
+# desktop/OS. The physical totals above are only reported as sample totals.
+VRAM_BUDGET_MB = 7168.0
+RAM_BUDGET_MB = 14336.0
+# Background sampling period during a run (250-500 ms band).
+DEFAULT_SAMPLE_INTERVAL_S = 0.35
 
 
 HARDWARE_PRESETS: Dict[str, Dict[str, float]] = {
     "rtx3060ti_in_budget": {
         "base_vram_mb": 4650.0,
-        "kv_vram_mb_per_1k": 34.5,  # ~6911 MB at 65536 tokens (fits 8192 MB)
+        "kv_vram_mb_per_1k": 34.5,  # ~6911 MB at 65536 tokens (fits 7168 MB budget)
         "base_ram_mb": 6800.0,
-        "kv_ram_mb_per_1k": 67.0,   # ~11191 MB at 65536 tokens (fits 16384 MB)
+        "kv_ram_mb_per_1k": 67.0,   # ~11191 MB at 65536 tokens (fits 14336 MB budget)
         "vram_total_mb": RTX_3060_TI_VRAM_MB,
         "ram_total_mb": TARGET_SYSTEM_RAM_MB,
     },
     "rtx3060ti_vram_spillover": {
         "base_vram_mb": 5850.0,
-        "kv_vram_mb_per_1k": 42.5,  # ~8635 MB at 65536 tokens (exceeds 8192 MB VRAM)
-        "base_ram_mb": 10200.0,
-        "kv_ram_mb_per_1k": 76.0,   # ~15181 MB at 65536 tokens
+        "kv_vram_mb_per_1k": 42.5,  # ~8635 MB at 65536 tokens (exceeds 7168 MB VRAM budget)
+        "base_ram_mb": 9000.0,
+        "kv_ram_mb_per_1k": 76.0,   # ~13981 MB at 65536 tokens (fits 14336 MB RAM budget)
         "vram_total_mb": RTX_3060_TI_VRAM_MB,
         "ram_total_mb": TARGET_SYSTEM_RAM_MB,
     },
     "rtx3060ti_ram_spillover": {
-        "base_vram_mb": 4800.0,
-        "kv_vram_mb_per_1k": 35.0,  # ~7094 MB at 65536 tokens (fits VRAM)
+        "base_vram_mb": 4700.0,
+        "kv_vram_mb_per_1k": 35.0,  # ~6994 MB at 65536 tokens (fits 7168 MB VRAM budget)
         "base_ram_mb": 12400.0,
-        "kv_ram_mb_per_1k": 78.0,   # ~17512 MB at 65536 tokens (exceeds 16384 MB RAM)
+        "kv_ram_mb_per_1k": 78.0,   # ~17512 MB at 65536 tokens (exceeds 14336 MB RAM budget)
         "vram_total_mb": RTX_3060_TI_VRAM_MB,
         "ram_total_mb": TARGET_SYSTEM_RAM_MB,
     },
     "rtx3060ti_both_spillover": {
         "base_vram_mb": 6100.0,
-        "kv_vram_mb_per_1k": 44.0,  # ~8984 MB at 65536 tokens (exceeds VRAM)
+        "kv_vram_mb_per_1k": 44.0,  # ~8984 MB at 65536 tokens (exceeds VRAM budget)
         "base_ram_mb": 12600.0,
-        "kv_ram_mb_per_1k": 82.0,   # ~17974 MB at 65536 tokens (exceeds RAM)
+        "kv_ram_mb_per_1k": 82.0,   # ~17974 MB at 65536 tokens (exceeds RAM budget)
         "vram_total_mb": RTX_3060_TI_VRAM_MB,
         "ram_total_mb": TARGET_SYSTEM_RAM_MB,
     },
@@ -54,8 +62,8 @@ HARDWARE_PRESETS: Dict[str, Dict[str, float]] = {
 def summarize_memory_samples(
     samples: List[MemorySample],
     *,
-    target_vram_mb: float = RTX_3060_TI_VRAM_MB,
-    target_ram_mb: float = TARGET_SYSTEM_RAM_MB,
+    target_vram_mb: float = VRAM_BUDGET_MB,
+    target_ram_mb: float = RAM_BUDGET_MB,
     source: str = "mock",
 ) -> HardwareSummary:
     """Aggregate MemorySample observations into a HardwareSummary (fail-closed if empty)."""
@@ -156,8 +164,8 @@ class MockHardwareSampler:
 
     def summarize(
         self,
-        target_vram_mb: float = RTX_3060_TI_VRAM_MB,
-        target_ram_mb: float = TARGET_SYSTEM_RAM_MB,
+        target_vram_mb: float = VRAM_BUDGET_MB,
+        target_ram_mb: float = RAM_BUDGET_MB,
     ) -> HardwareSummary:
         return summarize_memory_samples(
             self._samples,
@@ -257,8 +265,8 @@ class SystemHardwareSampler:
 
     def summarize(
         self,
-        target_vram_mb: float = RTX_3060_TI_VRAM_MB,
-        target_ram_mb: float = TARGET_SYSTEM_RAM_MB,
+        target_vram_mb: float = VRAM_BUDGET_MB,
+        target_ram_mb: float = RAM_BUDGET_MB,
     ) -> HardwareSummary:
         return summarize_memory_samples(
             self._samples,
@@ -266,3 +274,93 @@ class SystemHardwareSampler:
             target_ram_mb=target_ram_mb,
             source=self.source,
         )
+
+
+class PeriodicHardwareSampler:
+    """Sample hardware from a background thread while tasks execute.
+
+    Wraps any ``HardwareSampler`` so peaks that only occur *during* a long
+    generation (KV-cache growth, transient spillover) are recorded, instead
+    of only sampling after each task finishes. The wrapped sampler is only
+    ever touched under a lock, so the background thread and explicit
+    ``sample()`` calls from the runner cannot race inside it.
+
+    ``context_tokens`` reported to the wrapped sampler for background
+    samples is the last context set via :meth:`set_context_tokens` (or an
+    explicit :meth:`sample` call); real system samplers ignore it, mock
+    samplers use it to model KV-cache growth.
+    """
+
+    def __init__(
+        self,
+        sampler: HardwareSampler,
+        *,
+        interval_s: float = DEFAULT_SAMPLE_INTERVAL_S,
+    ) -> None:
+        if interval_s is None or float(interval_s) <= 0.0:
+            raise ValueError("interval_s must be a positive number of seconds.")
+        self._sampler = sampler
+        self.interval_s = float(interval_s)
+        self._lock = threading.Lock()
+        self._stop = threading.Event()
+        self._thread: Optional[threading.Thread] = None
+        self._context_tokens = 0
+        self.background_samples = 0
+        self.errors: List[str] = []
+
+    @property
+    def source(self) -> str:
+        return str(getattr(self._sampler, "source", "unknown"))
+
+    def set_context_tokens(self, context_tokens: int) -> None:
+        with self._lock:
+            self._context_tokens = max(0, int(context_tokens))
+
+    def sample(self, context_tokens: int = 0) -> MemorySample:
+        with self._lock:
+            self._context_tokens = max(0, int(context_tokens))
+            return self._sampler.sample(context_tokens=self._context_tokens)
+
+    def summarize(
+        self,
+        target_vram_mb: float = VRAM_BUDGET_MB,
+        target_ram_mb: float = RAM_BUDGET_MB,
+    ) -> HardwareSummary:
+        with self._lock:
+            return self._sampler.summarize(
+                target_vram_mb=target_vram_mb,
+                target_ram_mb=target_ram_mb,
+            )
+
+    def _run(self) -> None:
+        while not self._stop.wait(self.interval_s):
+            try:
+                with self._lock:
+                    self._sampler.sample(context_tokens=self._context_tokens)
+                self.background_samples += 1
+            except Exception as exc:  # keep sampling; recorded for the report path
+                self.errors.append(f"{type(exc).__name__}: {exc}")
+
+    def start(self) -> "PeriodicHardwareSampler":
+        if self._thread is None or not self._thread.is_alive():
+            self._stop.clear()
+            self._thread = threading.Thread(
+                target=self._run,
+                name="hermes-bench-hardware-sampler",
+                daemon=True,
+            )
+            self._thread.start()
+        return self
+
+    def stop(self, timeout_s: float = 5.0) -> None:
+        self._stop.set()
+        thread = self._thread
+        if thread is not None and thread.is_alive():
+            thread.join(timeout=timeout_s)
+        self._thread = None
+
+    def __enter__(self) -> "PeriodicHardwareSampler":
+        return self.start()
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        self.stop()

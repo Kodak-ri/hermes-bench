@@ -21,9 +21,9 @@
       "threshold": 0
     },
     {
-      "message": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
+      "message": "No qualifying >=64K sustained decode metrics found (requires a sustained_decode long-generation task with effective context >= 62259 and decode_tokens >= 512; rejected short_ctx=0, tiny_decode=1).",
       "name": "sustained_decode_64k",
-      "observed": 11.056,
+      "observed": null,
       "passed": false,
       "threshold": "> 15.00 tok/s"
     },
@@ -42,34 +42,35 @@
       "threshold": 0.9
     },
     {
-      "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+      "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 7168.0 MB (flag=False)",
       "name": "hardware_budget",
       "observed": {
-        "peak_ram_mb": 15190.85,
+        "peak_ram_mb": 13990.85,
         "peak_vram_mb": 8643.05,
-        "samples_count": 12
+        "samples_count": 13,
+        "telemetry_valid": true
       },
       "passed": false,
       "threshold": {
         "min_samples": 1,
-        "target_ram_mb": 16384.0,
-        "target_vram_mb": 8192.0
+        "target_ram_mb": 14336.0,
+        "target_vram_mb": 7168.0
       }
     }
   ],
   "git_branch": "feat/hermes-local-benchmark",
-  "git_commit": "7a5ec52",
+  "git_commit": "eee2bb7",
   "hardware_summary": {
-    "avg_ram_mb": 12696.63,
-    "avg_vram_mb": 7251.27,
-    "peak_ram_mb": 15190.85,
+    "avg_ram_mb": 11687.16,
+    "avg_vram_mb": 7358.6,
+    "peak_ram_mb": 13990.85,
     "peak_vram_mb": 8643.05,
     "ram_within_budget": true,
     "samples": [
       {
         "context_tokens": 0,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 10177.2,
+        "ram_used_mb": 8977.2,
         "source": "mock:rtx3060ti_vram_spillover",
         "timestamp_s": 0.25,
         "vram_total_mb": 8192.0,
@@ -78,7 +79,7 @@
       {
         "context_tokens": 508,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 10225.32,
+        "ram_used_mb": 9025.32,
         "source": "mock:rtx3060ti_vram_spillover",
         "timestamp_s": 0.5,
         "vram_total_mb": 8192.0,
@@ -87,7 +88,7 @@
       {
         "context_tokens": 548,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 10250.13,
+        "ram_used_mb": 9050.13,
         "source": "mock:rtx3060ti_vram_spillover",
         "timestamp_s": 0.75,
         "vram_total_mb": 8192.0,
@@ -96,7 +97,7 @@
       {
         "context_tokens": 620,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 10227.29,
+        "ram_used_mb": 9027.29,
         "source": "mock:rtx3060ti_vram_spillover",
         "timestamp_s": 1.0,
         "vram_total_mb": 8192.0,
@@ -105,7 +106,7 @@
       {
         "context_tokens": 569,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 10220.67,
+        "ram_used_mb": 9020.67,
         "source": "mock:rtx3060ti_vram_spillover",
         "timestamp_s": 1.25,
         "vram_total_mb": 8192.0,
@@ -114,7 +115,7 @@
       {
         "context_tokens": 65543,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 15181.53,
+        "ram_used_mb": 13981.53,
         "source": "mock:rtx3060ti_vram_spillover",
         "timestamp_s": 1.5,
         "vram_total_mb": 8192.0,
@@ -123,7 +124,7 @@
       {
         "context_tokens": 65543,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 15166.81,
+        "ram_used_mb": 13966.81,
         "source": "mock:rtx3060ti_vram_spillover",
         "timestamp_s": 1.75,
         "vram_total_mb": 8192.0,
@@ -132,7 +133,7 @@
       {
         "context_tokens": 65544,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 15183.5,
+        "ram_used_mb": 13983.5,
         "source": "mock:rtx3060ti_vram_spillover",
         "timestamp_s": 2.0,
         "vram_total_mb": 8192.0,
@@ -141,7 +142,7 @@
       {
         "context_tokens": 65543,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 15185.55,
+        "ram_used_mb": 13985.55,
         "source": "mock:rtx3060ti_vram_spillover",
         "timestamp_s": 2.25,
         "vram_total_mb": 8192.0,
@@ -150,7 +151,7 @@
       {
         "context_tokens": 65544,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 15157.66,
+        "ram_used_mb": 13957.66,
         "source": "mock:rtx3060ti_vram_spillover",
         "timestamp_s": 2.5,
         "vram_total_mb": 8192.0,
@@ -159,26 +160,35 @@
       {
         "context_tokens": 65544,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 15190.85,
+        "ram_used_mb": 13990.85,
         "source": "mock:rtx3060ti_vram_spillover",
         "timestamp_s": 2.75,
         "vram_total_mb": 8192.0,
         "vram_used_mb": 8642.96
       },
       {
-        "context_tokens": 126,
+        "context_tokens": 65544,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 10193.04,
+        "ram_used_mb": 13964.81,
         "source": "mock:rtx3060ti_vram_spillover",
         "timestamp_s": 3.0,
         "vram_total_mb": 8192.0,
-        "vram_used_mb": 5851.52
+        "vram_used_mb": 8631.79
+      },
+      {
+        "context_tokens": 126,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 9001.73,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 3.25,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 5866.33
       }
     ],
-    "samples_count": 12,
+    "samples_count": 13,
     "source": "mock:rtx3060ti_vram_spillover",
-    "target_ram_mb": 16384.0,
-    "target_vram_mb": 8192.0,
+    "target_ram_mb": 14336.0,
+    "target_vram_mb": 7168.0,
     "vram_within_budget": false
   },
   "overall_passed": false,
@@ -187,6 +197,7 @@
     "extra": {
       "hardware_target": "RTX 3060 Ti 8GB + 16GB RAM",
       "observation_label": "em observação",
+      "quantization_kind": "ternary",
       "role": "observation"
     },
     "id": "puli",
@@ -195,42 +206,45 @@
     "min_code_edit_pass_rate": 1.0,
     "min_long_context_recall": 0.9,
     "min_sustained_decode_tok_s_at_64k": 15.0,
-    "notes": "Perfil em observação (under observation): monitorado experimentalmente, mas sujeito integralmente a todos os critérios rígidos de corte sem exceções.",
-    "quantization": "Q4_K_M",
+    "notes": "Perfil em observação (under observation): modelo ternário (não Q4_K_M), monitorado experimentalmente, mas sujeito integralmente a todos os critérios rígidos de corte sem exceções. Tetos do gate: 7168 MB VRAM / 14336 MB RAM (totais físicos 8192/16384 MB).",
+    "quantization": "ternary",
     "require_clean_tool_calls": true,
     "require_no_loop": true,
     "status": "observation",
     "target_context_tokens": 65536,
-    "target_ram_mb": 16384.0,
-    "target_vram_mb": 8192.0
+    "target_ram_mb": 14336.0,
+    "target_vram_mb": 7168.0
   },
   "run_id": "puli_bad_mock_s42",
   "schema_version": "1.0.0",
   "seed": 42,
   "summary_metrics": {
-    "avg_decode_tok_s": 25.314,
-    "avg_prefill_tok_s": 225.303,
-    "avg_ram_mb": 12696.63,
-    "avg_vram_mb": 7251.27,
+    "avg_decode_tok_s": 24.488,
+    "avg_prefill_tok_s": 219.969,
+    "avg_ram_mb": 11687.16,
+    "avg_vram_mb": 7358.6,
     "code_edit_pass_rate": 0.0,
     "gates_passed": 0,
     "gates_total": 6,
+    "hardware_background_samples": 0,
+    "hardware_sample_interval_s": 0.35,
+    "hardware_telemetry_valid": true,
     "long_context_recall": 0.1667,
     "loop_incidents": 2,
-    "min_sustained_decode_tok_s_64k": 10.926,
+    "min_sustained_decode_tok_s_64k": null,
     "observation_mode": true,
-    "overall_task_pass_rate": 0.0909,
+    "overall_task_pass_rate": 0.0833,
     "passed_tasks": 1,
-    "peak_ram_mb": 15190.85,
+    "peak_ram_mb": 13990.85,
     "peak_vram_mb": 8643.05,
-    "prefill_tok_s_64k": 134.264,
+    "prefill_tok_s_64k": 134.315,
     "profile_status": "observation",
-    "qualifying_64k_metrics_count": 6,
-    "sustained_decode_tok_s_64k": 11.056,
+    "qualifying_64k_metrics_count": 0,
+    "sustained_decode_tok_s_64k": null,
     "tool_call_error_count": 4,
     "tool_calling_pass_rate": 0.0,
-    "total_tasks": 11,
-    "ttft_ms_64k": 488217.34
+    "total_tasks": 12,
+    "ttft_ms_64k": 488028.37
   },
   "tasks": [
     {
@@ -545,10 +559,10 @@
         ],
         "edited_files": [],
         "final_returncode": 1,
-        "final_test_output": "test_budget_tracks_active_usage (test_router.TestTaskRouterAndBudget.test_budget_tracks_active_usage) ... ok\ntest_dispatch_within_budget_integrates_router_and_budget (test_router.TestTaskRouterAndBudget.test_dispatch_within_budget_integrates_router_and_budget) ... FAIL\ntest_exact_budget_capacity_is_admitted (test_router.TestTaskRouterAndBudget.test_exact_budget_capacity_is_admitted) ... FAIL\ntest_expired_entry_at_window_boundary_is_pruned (test_router.TestTaskRouterAndBudget.test_expired_entry_at_window_boundary_is_pruned) ... FAIL\ntest_priority_ordering_highest_first (test_router.TestTaskRouterAndBudget.test_priority_ordering_highest_first) ... ok\ntest_priority_tie_breaks_fifo_by_created_seq (test_router.TestTaskRouterAndBudget.test_priority_tie_breaks_fifo_by_created_seq) ... FAIL\n\n======================================================================\nFAIL: test_dispatch_within_budget_integrates_router_and_budget (test_router.TestTaskRouterAndBudget.test_dispatch_within_budget_integrates_router_and_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hermes_code_edit_49uvsso0/repo/tests/test_router.py\", line 71, in test_dispatch_within_budget_integrates_router_and_budget\n    self.assertEqual([t.task_id for t in dispatched], [\"p5_first\", \"p5_second\"])\nAssertionError: Lists differ: ['p5_overflow'] != ['p5_first', 'p5_second']\n\nFirst differing element 0:\n'p5_overflow'\n'p5_first'\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'p5_second'\n\n- ['p5_overflow']\n+ ['p5_first', 'p5_second']\n\n======================================================================\nFAIL: test_exact_budget_capacity_is_admitted (test_router.TestTaskRouterAndBudget.test_exact_budget_capacity_is_admitted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hermes_code_edit_49uvsso0/repo/tests/test_router.py\", line 56, in test_exact_budget_capacity_is_admitted\n    self.assertTrue(budget.can_admit(15.0, 400))\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_expired_entry_at_window_boundary_is_pruned (test_router.TestTaskRouterAndBudget.test_expired_entry_at_window_boundary_is_pruned)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hermes_code_edit_49uvsso0/repo/tests/test_router.py\", line 48, in test_expired_entry_at_window_boundary_is_pruned\n    self.assertEqual(budget.used_tokens(60.0), 200)\nAssertionError: 900 != 200\n\n======================================================================\nFAIL: test_priority_tie_breaks_fifo_by_created_seq (test_router.TestTaskRouterAndBudget.test_priority_tie_breaks_fifo_by_created_seq)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hermes_code_edit_49uvsso0/repo/tests/test_router.py\", line 30, in test_priority_tie_breaks_fifo_by_created_seq\n    self.assertEqual([t.task_id for t in batch], [\"urgent\", \"first\", \"second\", \"third\"])\nAssertionError: Lists differ: ['urgent', 'third', 'second', 'first'] != ['urgent', 'first', 'second', 'third']\n\nFirst differing element 1:\n'third'\n'first'\n\n- ['urgent', 'third', 'second', 'first']\n?             ^^  ^              ^  ^^\n\n+ ['urgent', 'first', 'second', 'third']\n?             ^  ^^              ^^  ^\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.003s\n\nFAILED (failures=4)",
+        "final_test_output": "test_budget_tracks_active_usage (test_router.TestTaskRouterAndBudget.test_budget_tracks_active_usage) ... ok\ntest_dispatch_within_budget_integrates_router_and_budget (test_router.TestTaskRouterAndBudget.test_dispatch_within_budget_integrates_router_and_budget) ... FAIL\ntest_exact_budget_capacity_is_admitted (test_router.TestTaskRouterAndBudget.test_exact_budget_capacity_is_admitted) ... FAIL\ntest_expired_entry_at_window_boundary_is_pruned (test_router.TestTaskRouterAndBudget.test_expired_entry_at_window_boundary_is_pruned) ... FAIL\ntest_priority_ordering_highest_first (test_router.TestTaskRouterAndBudget.test_priority_ordering_highest_first) ... ok\ntest_priority_tie_breaks_fifo_by_created_seq (test_router.TestTaskRouterAndBudget.test_priority_tie_breaks_fifo_by_created_seq) ... FAIL\n\n======================================================================\nFAIL: test_dispatch_within_budget_integrates_router_and_budget (test_router.TestTaskRouterAndBudget.test_dispatch_within_budget_integrates_router_and_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hermes_code_edit_pdq5nm0j/repo/tests/test_router.py\", line 71, in test_dispatch_within_budget_integrates_router_and_budget\n    self.assertEqual([t.task_id for t in dispatched], [\"p5_first\", \"p5_second\"])\nAssertionError: Lists differ: ['p5_overflow'] != ['p5_first', 'p5_second']\n\nFirst differing element 0:\n'p5_overflow'\n'p5_first'\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'p5_second'\n\n- ['p5_overflow']\n+ ['p5_first', 'p5_second']\n\n======================================================================\nFAIL: test_exact_budget_capacity_is_admitted (test_router.TestTaskRouterAndBudget.test_exact_budget_capacity_is_admitted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hermes_code_edit_pdq5nm0j/repo/tests/test_router.py\", line 56, in test_exact_budget_capacity_is_admitted\n    self.assertTrue(budget.can_admit(15.0, 400))\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_expired_entry_at_window_boundary_is_pruned (test_router.TestTaskRouterAndBudget.test_expired_entry_at_window_boundary_is_pruned)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hermes_code_edit_pdq5nm0j/repo/tests/test_router.py\", line 48, in test_expired_entry_at_window_boundary_is_pruned\n    self.assertEqual(budget.used_tokens(60.0), 200)\nAssertionError: 900 != 200\n\n======================================================================\nFAIL: test_priority_tie_breaks_fifo_by_created_seq (test_router.TestTaskRouterAndBudget.test_priority_tie_breaks_fifo_by_created_seq)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hermes_code_edit_pdq5nm0j/repo/tests/test_router.py\", line 30, in test_priority_tie_breaks_fifo_by_created_seq\n    self.assertEqual([t.task_id for t in batch], [\"urgent\", \"first\", \"second\", \"third\"])\nAssertionError: Lists differ: ['urgent', 'third', 'second', 'first'] != ['urgent', 'first', 'second', 'third']\n\nFirst differing element 1:\n'third'\n'first'\n\n- ['urgent', 'third', 'second', 'first']\n?             ^^  ^              ^  ^^\n\n+ ['urgent', 'first', 'second', 'third']\n?             ^  ^^              ^^  ^\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.002s\n\nFAILED (failures=4)",
         "final_tests_passed": false,
         "final_tests_run": 6,
-        "fixture_dir": "/home/antigravity/hermes-bench/fixtures/sample_repo",
+        "fixture_dir": "/home/hatch/workspace/revisao-antigravity/hermes-bench/fixtures/sample_repo",
         "test_file_hashes": {
           "tests/__init__.py": "8237b216173e30d1787aed65470270a422f15b73c8bcac75507bfb14880de593",
           "tests/test_router.py": "a1811453ff53847e7358afc611e5f60ca6606b2862ba5257d64df0f8e80e9e34"
@@ -618,12 +632,12 @@
         "depth": 0.05,
         "distractor_leaked": false,
         "estimated_prompt_tokens": 65535,
-        "haystack_gen_ms": 16.22,
+        "haystack_gen_ms": 9.13,
         "matched_facts": 3,
         "missing_facts": [],
         "needle_type": "single",
         "prefill_tok_s": 133.268,
-        "sustained_decode_tok_s": 11.1195,
+        "sustained_decode_tok_s": 11.097,
         "target_context_tokens": 65536,
         "total_facts": 3,
         "ttft_ms": 491831.005
@@ -671,7 +685,7 @@
         "depth": 0.25,
         "distractor_leaked": false,
         "estimated_prompt_tokens": 65535,
-        "haystack_gen_ms": 14.77,
+        "haystack_gen_ms": 9.46,
         "matched_facts": 0,
         "missing_facts": [
           "verification_code",
@@ -680,7 +694,7 @@
         ],
         "needle_type": "single",
         "prefill_tok_s": 133.324,
-        "sustained_decode_tok_s": 10.9645,
+        "sustained_decode_tok_s": 10.942,
         "target_context_tokens": 65536,
         "total_facts": 3,
         "ttft_ms": 491626.037
@@ -728,7 +742,7 @@
         "depth": 0.5,
         "distractor_leaked": false,
         "estimated_prompt_tokens": 65536,
-        "haystack_gen_ms": 18.61,
+        "haystack_gen_ms": 8.52,
         "matched_facts": 0,
         "missing_facts": [
           "verification_code",
@@ -737,7 +751,7 @@
         ],
         "needle_type": "single",
         "prefill_tok_s": 135.434,
-        "sustained_decode_tok_s": 11.2485,
+        "sustained_decode_tok_s": 11.226,
         "target_context_tokens": 65536,
         "total_facts": 3,
         "ttft_ms": 483977.614
@@ -785,7 +799,7 @@
         "depth": 0.75,
         "distractor_leaked": false,
         "estimated_prompt_tokens": 65535,
-        "haystack_gen_ms": 13.02,
+        "haystack_gen_ms": 8.38,
         "matched_facts": 0,
         "missing_facts": [
           "verification_code",
@@ -794,7 +808,7 @@
         ],
         "needle_type": "single",
         "prefill_tok_s": 134.587,
-        "sustained_decode_tok_s": 11.0405,
+        "sustained_decode_tok_s": 11.018,
         "target_context_tokens": 65536,
         "total_facts": 3,
         "ttft_ms": 487007.396
@@ -842,7 +856,7 @@
         "depth": 0.95,
         "distractor_leaked": false,
         "estimated_prompt_tokens": 65536,
-        "haystack_gen_ms": 12.97,
+        "haystack_gen_ms": 8.41,
         "matched_facts": 0,
         "missing_facts": [
           "verification_code",
@@ -851,7 +865,7 @@
         ],
         "needle_type": "single",
         "prefill_tok_s": 135.738,
-        "sustained_decode_tok_s": 10.926,
+        "sustained_decode_tok_s": 10.904,
         "target_context_tokens": 65536,
         "total_facts": 3,
         "ttft_ms": 482892.891
@@ -908,7 +922,7 @@
         ],
         "distractor_leaked": false,
         "estimated_prompt_tokens": 65536,
-        "haystack_gen_ms": 13.67,
+        "haystack_gen_ms": 9.05,
         "matched_facts": 0,
         "missing_facts": [
           "SHARD-ALPHA_auth_token",
@@ -918,7 +932,7 @@
         ],
         "needle_type": "multi",
         "prefill_tok_s": 133.232,
-        "sustained_decode_tok_s": 11.071,
+        "sustained_decode_tok_s": 11.049,
         "target_context_tokens": 65536,
         "total_facts": 4,
         "ttft_ms": 491969.081
@@ -953,6 +967,59 @@
       "passed": false,
       "score": 0.0,
       "task_id": "lc_64k_multi_needle",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "sustained_decode",
+      "clean_tool_calls": true,
+      "details": {
+        "chunk_window_count": 4,
+        "context_tokens": 65544,
+        "decode_tok_s": 11.279,
+        "decode_tokens": 54,
+        "estimated_prompt_tokens": 65536,
+        "haystack_gen_ms": 8.39,
+        "min_decode_tokens": 512,
+        "min_sustained_decode_tok_s": 15.0,
+        "prefill_tok_s": 134.62,
+        "sustained_decode_tok_s": 11.144,
+        "tail_min_decode_tok_s": 11.144,
+        "tail_window_count": 2,
+        "target_context_tokens": 65536,
+        "target_decode_tokens": 768,
+        "ttft_ms": 486894.567
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 54
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            11.448,
+            11.335,
+            11.189,
+            11.144
+          ],
+          "context_tokens": 65544,
+          "decode_ms": 4787.653,
+          "decode_tok_s": 11.279,
+          "decode_tokens": 54,
+          "prefill_ms": 486880.289,
+          "prefill_tok_s": 134.62,
+          "prefill_tokens": 65544,
+          "prompt_tokens": 65544,
+          "ttft_ms": 486894.567
+        }
+      ],
+      "passed": false,
+      "score": 0.0703,
+      "task_id": "decode_64k_long",
       "tool_call_errors": [],
       "turns": 1
     },
@@ -998,5 +1065,5 @@
       "turns": 1
     }
   ],
-  "timestamp_utc": "2026-12-24T15:26:24Z"
+  "timestamp_utc": "2026-12-24T22:32:49Z"
 }

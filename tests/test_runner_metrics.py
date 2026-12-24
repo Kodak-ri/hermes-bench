@@ -286,26 +286,28 @@ class TestHardwareSamplers(unittest.TestCase):
         self.assertLess(s0.vram_used_mb, s16k.vram_used_mb)
         self.assertLess(s16k.vram_used_mb, s64k.vram_used_mb)
 
-        summary = sampler.summarize(target_vram_mb=8192.0, target_ram_mb=16384.0)
+        summary = sampler.summarize(target_vram_mb=7168.0, target_ram_mb=14336.0)
         self.assertTrue(summary.vram_within_budget)
         self.assertTrue(summary.ram_within_budget)
         self.assertEqual(summary.samples_count, 3)
         self.assertGreater(summary.peak_vram_mb, 6000.0)
-        self.assertLessEqual(summary.peak_vram_mb, 8192.0)
+        self.assertLessEqual(summary.peak_vram_mb, 7168.0)
+        self.assertLessEqual(summary.peak_ram_mb, 14336.0)
 
     def test_mock_spillover_presets_fail_budget(self) -> None:
         vram_s = MockHardwareSampler(preset="rtx3060ti_vram_spillover", seed=42)
         vram_s.sample(65536)
         vram_sum = vram_s.summarize()
         self.assertFalse(vram_sum.vram_within_budget)
-        self.assertGreater(vram_sum.peak_vram_mb, 8192.0)
+        self.assertGreater(vram_sum.peak_vram_mb, 7168.0)
+        self.assertTrue(vram_sum.ram_within_budget)
 
         ram_s = MockHardwareSampler(preset="rtx3060ti_ram_spillover", seed=42)
         ram_s.sample(65536)
         ram_sum = ram_s.summarize()
         self.assertTrue(ram_sum.vram_within_budget)
         self.assertFalse(ram_sum.ram_within_budget)
-        self.assertGreater(ram_sum.peak_ram_mb, 16384.0)
+        self.assertGreater(ram_sum.peak_ram_mb, 14336.0)
 
     def test_empty_sampler_fails_closed(self) -> None:
         sampler = MockHardwareSampler(preset="rtx3060ti_in_budget", seed=42)

@@ -895,7 +895,7 @@ class TestLongContextSuite(unittest.TestCase):
             self.assertGreaterEqual(res.details["context_tokens"], int(65536 * 0.98))
             self.assertGreater(res.details["prefill_tok_s"], 0.0)
             self.assertGreater(res.details["decode_tok_s"], 0.0)
-            self.assertAlmostEqual(res.details["sustained_decode_tok_s"], 19.4, places=2)
+            self.assertAlmostEqual(res.details["sustained_decode_tok_s"], 19.3, places=2)  # tail-window minimum
             self.assertLess(res.details["haystack_gen_ms"], 500.0)
 
         # Verify single-needle depths match requested depths accurately

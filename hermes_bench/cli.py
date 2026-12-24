@@ -7,7 +7,7 @@ import json
 import sys
 from typing import List, Optional
 
-from hermes_bench.backends.base import OpenAICompatibleBackend
+from hermes_bench.backends.base import DEFAULT_TIMEOUT_S, OpenAICompatibleBackend
 from hermes_bench.backends.mock import BadMockBackend, GoodMockBackend
 from hermes_bench.hardware import MockHardwareSampler, SystemHardwareSampler
 from hermes_bench.profiles.registry import get_profile, load_profiles
@@ -20,10 +20,20 @@ from hermes_bench.runner import run_benchmark
 from hermes_bench.schemas import HardwareSampler, ModelBackend
 
 
+def _positive_float(raw: str) -> float:
+    value = float(raw)
+    if value <= 0.0:
+        raise argparse.ArgumentTypeError(f"must be > 0 seconds, got {raw!r}")
+    return value
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hermes_bench",
-        description="Hermes local LLM benchmark suite (64K context, RTX 3060 Ti 8GB VRAM / 16GB RAM).",
+        description=(
+            "Hermes local LLM benchmark suite (64K context, RTX 3060 Ti 8GB VRAM / 16GB RAM; "
+            "gate budgets 7168 MB VRAM / 14336 MB RAM)."
+        ),
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -67,6 +77,16 @@ def _build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--model", default="local-model", help="Model name for openai_compat backend.")
     p_run.add_argument("--api-key", default=None, help="Optional bearer API key for openai_compat backend.")
     p_run.add_argument("--no-stream", action="store_true", help="Disable SSE streaming for openai_compat backend.")
+    p_run.add_argument(
+        "--timeout",
+        type=_positive_float,
+        default=DEFAULT_TIMEOUT_S,
+        metavar="SECONDS",
+        help=(
+            "Per-request timeout in seconds for the openai_compat backend "
+            f"(default: {DEFAULT_TIMEOUT_S:.0f}; 64K prefill + long decode is slow on 8 GB VRAM)."
+        ),
+    )
 
     # compare
     p_cmp = sub.add_parser("compare", help="Compare multiple benchmark run JSON reports.")
@@ -86,6 +106,7 @@ def _make_backend(args: argparse.Namespace) -> ModelBackend:
             base_url=args.base_url,
             model=args.model,
             api_key=args.api_key,
+            timeout_s=args.timeout,
             stream=not args.no_stream,
         )
     raise ValueError(f"Unsupported backend: {args.backend}")

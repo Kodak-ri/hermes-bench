@@ -103,8 +103,13 @@ def _synthesize_metrics(
     ttft_ms = prefill_ms + rng.uniform(12.0, 24.0)
     decode_ms = (decode_tokens / decode_rate) * 1000.0 if decode_tokens > 0 else 0.0
 
-    # Generate 4 sustained decode windows whose mean aligns with decode_rate.
-    offsets = (1.015, 1.005, 0.992, 0.988)
+    # Per-window decode rates whose mean aligns with decode_rate, with a
+    # slight late decline so the tail-window minimum is the binding number.
+    # Long generations (>=512 tokens) get 16 windows, short turns 4.
+    if decode_tokens >= 512:
+        offsets = tuple(1.02 - 0.035 * (i / 15.0) for i in range(16))
+    else:
+        offsets = (1.015, 1.005, 0.992, 0.988)
     chunk_rates = [round(decode_rate * factor, 3) for factor in offsets] if decode_tokens > 0 else []
 
     return build_generation_metrics(
@@ -507,6 +512,91 @@ class GoodMockBackend:
             "Completed archive scan.",
         )
 
+    # --- Long sustained-decode handler (512-1024 tokens at 64K) ---
+
+    def _handle_sustained_decode(self, user_text: str) -> Tuple[str, str]:
+        """Write a long, varied operations report (~768 estimated tokens).
+
+        Sentences are assembled from rotating word banks with coprime
+        strides so no sentence or 6-gram repeats enough to trip the loop
+        detector, mirroring a healthy long generation.
+        """
+        target_m = re.search(r"about\s+(\d+)\s+tokens", user_text)
+        target = int(target_m.group(1)) if target_m else 768
+        target = max(512, min(1024, target))
+
+        titles = (
+            "KV-cache sizing", "Quantization choices", "Prefill versus decode",
+            "Tool-calling reliability", "Loop prevention", "Memory headroom",
+            "Thermal behaviour", "Deployment checklist",
+        )
+        adjectives = (
+            "paged", "quantized", "resident", "streamed", "pinned", "compact",
+            "layered", "adaptive", "bounded", "measured", "scheduled", "cached",
+            "pruned", "batched", "guarded", "profiled", "throttled", "verified",
+            "segmented", "balanced", "indexed", "rotated", "sampled",
+        )
+        nouns = (
+            "kv-cache", "attention pool", "expert table", "token budget",
+            "prefill queue", "decode loop", "tool sandbox", "context window",
+            "vram guard", "host buffer", "sampler thread", "loop detector",
+            "quant loader", "router mesh", "telemetry bus", "session broker",
+            "memory pager", "thermal sensor", "batch planner", "schema checker",
+            "weight shard", "activation cache", "prompt packer", "watchdog timer",
+        )
+        verbs = (
+            "keeps", "bounds", "tracks", "schedules", "protects", "measures",
+            "rotates", "validates", "compresses", "prioritizes", "audits",
+            "stabilizes", "throttles", "indexes", "balances", "records",
+            "isolates", "preloads", "evicts", "merges", "splits", "warms",
+            "cools",
+        )
+        objects = (
+            "steady throughput during long generations", "headroom below the memory budget",
+            "clean tool calls across many turns", "predictable latency at full context",
+            "tail-window decode speed under load", "desktop responsiveness while inferring",
+            "exact recall of deep archive records", "graceful recovery from tool errors",
+            "bounded reasoning without repetition", "stable clocks through sustained work",
+            "honest telemetry for every run", "reproducible results between sessions",
+            "safe spillover behaviour near capacity", "fast prefill of large prompts",
+            "consistent sampling of hardware peaks", "deterministic seeds for comparisons",
+            "compact weights beside a large cache", "verified edits in the fixture repo",
+            "measured rates instead of burst claims", "quiet fans during overnight batches",
+            "portable profiles for each candidate", "strict gates without exemptions",
+            "readable reports for later review",
+        )
+        closers = (
+            "on the target card", "within the stated budget", "across the whole run",
+            "without hiding throttling", "for the local agent", "at full context length",
+            "under continuous sampling", "with margins to spare", "in every measured window",
+            "before any deployment decision", "while tools stay responsive",
+        )
+
+        sections: List[str] = []
+        sentence_idx = 0
+        for sec_idx, title in enumerate(titles):
+            sentences = [f"Section {sec_idx + 1}: {title}."]
+            for _ in range(6):
+                i = sentence_idx
+                sentence_idx += 1
+                sentences.append(
+                    f"The {adjectives[i % len(adjectives)]} {nouns[(i * 7) % len(nouns)]} "
+                    f"{verbs[(i * 11) % len(verbs)]} {objects[(i * 5) % len(objects)]} "
+                    f"{closers[(i * 13) % len(closers)]}."
+                )
+                if estimate_tokens("\n\n".join(sections + [" ".join(sentences)])) >= target:
+                    break
+            sections.append(" ".join(sentences))
+            if estimate_tokens("\n\n".join(sections)) >= target:
+                break
+
+        content = "\n\n".join(sections)
+        # Trim whole trailing sentences if the estimate overshoots the cap.
+        while estimate_tokens(content) > 1000 and ". " in content:
+            content = content.rsplit(". ", 1)[0] + "."
+        reasoning = "Writing the long structured report section by section without repetition."
+        return (content, reasoning)
+
     # --- Loop stress handler ---
 
     def _handle_loop_stress(self, user_text: str) -> Tuple[str, str]:
@@ -561,6 +651,8 @@ class GoodMockBackend:
             content, reasoning, tool_calls, finish_reason = self._handle_error_recovery(messages, turn_idx)
         elif {"list_files", "read_file", "replace_in_file", "run_tests"}.issubset(tnames):
             content, reasoning, tool_calls, finish_reason = self._handle_code_edit(messages, turn_idx)
+        elif "SUSTAINED_DECODE_64K" in user_text:
+            content, reasoning = self._handle_sustained_decode(user_text)
         elif "<HERMES_LOG_ARCHIVE>" in user_text or "[HERMES-AUDIT-RECORD]" in user_text or "[HERMES-CLUSTER-SHARD]" in user_text:
             content, reasoning = self._handle_long_context(user_text)
         elif "loop_stress_reasoning_discipline" in user_text or "remaining VRAM headroom" in user_text:
@@ -599,10 +691,11 @@ class BadMockBackend:
     Default mode ``composite`` fails multiple hard cutoff gates realistically:
     - Malformed / unrecovered tool calls & sequential-instead-of-parallel fanout
     - Counter-incrementing reasoning repetition loop
-    - Slow sustained decode (~11.2 tok/s) at 64K context
+    - Slow sustained decode (~11.2 tok/s) at 64K context; composite also
+      stops the long-decode task far below 512 tokens
     - Broken code edit / attempt to touch protected test files
     - Deep-depth needle misses at 64K
-    - RTX 3060 Ti VRAM spillover (> 8192 MB)
+    - RTX 3060 Ti VRAM spillover (> 7168 MB budget)
     """
 
     def __init__(

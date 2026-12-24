@@ -16,7 +16,9 @@ from hermes_bench.schemas import (
 )
 
 MIN_QUALIFYING_CONTEXT_RATIO = 0.95
-MIN_QUALIFYING_DECODE_TOKENS = 16
+# Only a long generation proves sustained decode: short needle answers
+# (~40 tokens) never qualify, however fast their burst rate looks.
+MIN_QUALIFYING_DECODE_TOKENS = 512
 DEEP_DEPTH_THRESHOLD = 0.50
 ESTIMATED_PROMPT_TOLERANCE = 1.15
 
@@ -64,9 +66,10 @@ def _metric_sustained_decode_tok_s(m: GenerationMetrics) -> float:
     """Compute a spoof-resistant sustained decode rate (tok/s) for one call.
 
     - Rejects non-positive / non-finite decode timing (`decode_ms <= 0`).
-    - When ``chunk_decode_tok_s`` is present, takes ``min(tail_mean, overall_mean)``
-      so a model that bursts fast initially and throttles later cannot hide
-      degradation behind early windows.
+    - When ``chunk_decode_tok_s`` is present, takes the minimum window rate
+      over the tail (second half) of the generation, also bounded by the
+      overall window mean, so a model that bursts fast initially and
+      throttles later cannot hide degradation behind early windows.
     - Caps the reported rate against physical timing ``decode_tokens / (decode_ms / 1000)``
       so prefill throughput cannot be passed off as decode throughput.
     """
@@ -81,10 +84,10 @@ def _metric_sustained_decode_tok_s(m: GenerationMetrics) -> float:
         if any(not _is_finite_positive(x) for x in m.chunk_decode_tok_s):
             return 0.0
         chunks = [float(x) for x in m.chunk_decode_tok_s]
-        tail = chunks[len(chunks) // 2 :]
-        tail_mean = sum(tail) / len(tail)
+        tail = chunks[len(chunks) // 2 :] if len(chunks) >= 2 else chunks
+        tail_min = min(tail)
         overall_mean = sum(chunks) / len(chunks)
-        reported_rate = min(tail_mean, overall_mean)
+        reported_rate = min(tail_min, overall_mean)
     else:
         if not _is_finite_positive(m.decode_tok_s):
             return 0.0
@@ -160,12 +163,19 @@ def evaluate_run(
     profile: ModelProfile,
     tasks: List[TaskResult],
     hardware_summary: HardwareSummary,
+    *,
+    require_real_telemetry: bool = False,
 ) -> Tuple[bool, List[GateResult], Dict[str, Any]]:
     """Evaluate a benchmark run against all hard cutoff gates for ``profile``.
 
     All 6 hard cutoff gates MUST pass for ``overall_passed`` to be True.
     Profiles with ``status == "observation"`` (such as ``puli``) are NEVER
     exempted from any gate failure.
+
+    ``require_real_telemetry`` is set by the runner for the real
+    OpenAI-compatible backend: absent GPU telemetry (``no_gpu`` source or
+    zero VRAM readings) or mock telemetry then makes the run invalid and
+    fails the hardware gate. Mock backends with mock telemetry keep working.
     """
     gates: List[GateResult] = []
 
@@ -282,10 +292,15 @@ def evaluate_run(
     # --- 3. sustained_decode_64k ---
     min_ctx_tokens = int(profile.target_context_tokens * MIN_QUALIFYING_CONTEXT_RATIO)
     all_metrics: List[GenerationMetrics] = [m for t in tasks for m in (t.metrics or [])]
-    lc_tasks_for_decode = [t for t in tasks if t.category == "long_context"]
-    # When long_context tasks exist, evaluate 64K throughput exclusively from them so
-    # short tool_calling/code_edit turns cannot inject spoofed 64K metrics.
-    decode_scope_tasks = lc_tasks_for_decode if lc_tasks_for_decode else tasks
+    # Sustained decode is proven ONLY by the long-generation task
+    # (category="sustained_decode", >=512 decoded tokens at 64K). Short
+    # needle answers and short tool/code turns can never qualify, however
+    # fast they claim to be; without that task the gate fails closed.
+    decode_scope_tasks = [t for t in tasks if t.category == "sustained_decode"]
+    # Prefill/TTFT at 64K are reported from every genuine 64K task.
+    prefill_scope_tasks = [
+        t for t in tasks if t.category in ("sustained_decode", "long_context")
+    ]
 
     qualifying_64k_decode_rates: List[float] = []
     qualifying_64k_prefill_rates: List[float] = []
@@ -293,14 +308,18 @@ def evaluate_run(
     rejected_short_ctx = 0
     rejected_tiny_decode = 0
 
-    for task in decode_scope_tasks:
+    for task in prefill_scope_tasks:
         for m in (task.metrics or []):
-            eff_ctx = _effective_context_tokens(task, m)
-            if eff_ctx >= min_ctx_tokens:
+            if _effective_context_tokens(task, m) >= min_ctx_tokens:
                 if _is_finite_positive(m.prefill_tok_s) and m.prefill_tokens > 0:
                     qualifying_64k_prefill_rates.append(float(m.prefill_tok_s))
                 if not isinstance(m.ttft_ms, bool) and isinstance(m.ttft_ms, (int, float)) and math.isfinite(m.ttft_ms) and m.ttft_ms >= 0:
                     qualifying_64k_ttft_ms.append(float(m.ttft_ms))
+
+    for task in decode_scope_tasks:
+        for m in (task.metrics or []):
+            eff_ctx = _effective_context_tokens(task, m)
+            if eff_ctx >= min_ctx_tokens:
                 if m.decode_tokens >= MIN_QUALIFYING_DECODE_TOKENS:
                     qualifying_64k_decode_rates.append(_metric_sustained_decode_tok_s(m))
                 else:
@@ -321,7 +340,8 @@ def evaluate_run(
         )
         if decode_gate_passed:
             decode_msg = (
-                f"Sustained decode at >=64K ({min_ctx_tokens}+ eff ctx, >={MIN_QUALIFYING_DECODE_TOKENS} tok): "
+                f"Sustained decode at >=64K (long-generation task, {min_ctx_tokens}+ eff ctx, "
+                f">={MIN_QUALIFYING_DECODE_TOKENS} tok, tail-window minimum): "
                 f"{sustained_decode_64k:.2f} tok/s (mean={mean_decode_64k:.2f}, median={median_decode_64k:.2f}, "
                 f"min={min_sustained_decode_64k:.2f}, n={len(qualifying_64k_decode_rates)}) "
                 f"> {profile.min_sustained_decode_tok_s_at_64k:.2f} tok/s."
@@ -339,7 +359,8 @@ def evaluate_run(
         decode_gate_passed = False
         decode_msg = (
             f"No qualifying >=64K sustained decode metrics found "
-            f"(required effective context >= {min_ctx_tokens} and decode_tokens >= {MIN_QUALIFYING_DECODE_TOKENS}; "
+            f"(requires a sustained_decode long-generation task with effective context >= {min_ctx_tokens} "
+            f"and decode_tokens >= {MIN_QUALIFYING_DECODE_TOKENS}; "
             f"rejected short_ctx={rejected_short_ctx}, tiny_decode={rejected_tiny_decode})."
         )
 
@@ -457,12 +478,13 @@ def evaluate_run(
     # --- 6. hardware_budget ---
     if hardware_summary is None:
         hw_gate_passed = False
+        telemetry_valid = False
         peak_vram = None
         peak_ram = None
         avg_vram = None
         avg_ram = None
         samples_count = 0
-        hw_msg = "Hardware summary is missing."
+        hw_msg = "Hardware summary is missing (invalid run: no telemetry)."
     else:
         raw_samples = list(hardware_summary.samples or [])
         samples_count = int(hardware_summary.samples_count)
@@ -492,12 +514,38 @@ def evaluate_run(
         avg_ram = float(hardware_summary.avg_ram_mb)
 
         source_lower = (hardware_summary.source or "").lower()
-        allow_zero_vram = "no_gpu" in source_lower
+        # Absent telemetry invalidates the run: a no_gpu source, or ANY
+        # sample with zero VRAM/RAM, means the peak was never really
+        # measured. There is no no_gpu exemption anymore; mock telemetry
+        # (positive readings, mock source) keeps working for mock backends.
+        no_gpu_telemetry = "no_gpu" in source_lower or any(
+            "no_gpu" in str(getattr(s, "source", "") or "").lower() for s in raw_samples
+        )
+        zero_vram_samples = sum(
+            1 for s in raw_samples if not (float(s.vram_used_mb) > 0.0)
+        )
+        zero_ram_samples = sum(
+            1 for s in raw_samples if not (float(s.ram_used_mb) > 0.0)
+        )
+        # The real backend must be measured by the real system sampler;
+        # mock telemetry behind a real run is not evidence.
+        mock_telemetry_for_real_backend = bool(
+            require_real_telemetry and not source_lower.startswith("system:")
+        )
+        telemetry_valid = bool(
+            has_samples
+            and samples_consistent
+            and samples_valid
+            and not no_gpu_telemetry
+            and zero_vram_samples == 0
+            and zero_ram_samples == 0
+            and not mock_telemetry_for_real_backend
+        )
 
         vram_finite = math.isfinite(peak_vram) and peak_vram >= 0.0
         ram_finite = math.isfinite(peak_ram) and peak_ram >= 0.0
-        vram_nonzero_ok = allow_zero_vram or peak_vram > 0.0
-        ram_nonzero_ok = peak_ram > 0.0
+        vram_nonzero_ok = peak_vram > 0.0 and zero_vram_samples == 0 and not no_gpu_telemetry
+        ram_nonzero_ok = peak_ram > 0.0 and zero_ram_samples == 0
 
         vram_ok = (
             vram_finite
@@ -511,7 +559,13 @@ def evaluate_run(
             and bool(hardware_summary.ram_within_budget)
             and peak_ram <= profile.target_ram_mb
         )
-        hw_gate_passed = samples_valid and samples_consistent and vram_ok and ram_ok
+        hw_gate_passed = (
+            samples_valid
+            and samples_consistent
+            and telemetry_valid
+            and vram_ok
+            and ram_ok
+        )
 
         if hw_gate_passed:
             hw_msg = (
@@ -529,9 +583,29 @@ def evaluate_run(
                 hw_reasons.append(
                     f"samples_count ({samples_count}) != len(samples) ({len(raw_samples)})"
                 )
-            if not ram_nonzero_ok:
+            if no_gpu_telemetry:
+                hw_reasons.append(
+                    f"GPU telemetry absent (no_gpu source={hardware_summary.source!r}); "
+                    "run is invalid"
+                )
+            if zero_vram_samples:
+                hw_reasons.append(
+                    f"{zero_vram_samples} sample(s) with VRAM == 0.0 MB "
+                    "(absent telemetry; run is invalid)"
+                )
+            if zero_ram_samples:
+                hw_reasons.append(
+                    f"{zero_ram_samples} sample(s) with RAM == 0.0 MB "
+                    "(absent telemetry; run is invalid)"
+                )
+            if mock_telemetry_for_real_backend:
+                hw_reasons.append(
+                    f"real backend measured with non-system telemetry "
+                    f"source={hardware_summary.source!r}; run is invalid"
+                )
+            if not ram_nonzero_ok and not zero_ram_samples:
                 hw_reasons.append("peak RAM is 0.0 MB (invalid telemetry)")
-            if not vram_nonzero_ok:
+            if not vram_nonzero_ok and not zero_vram_samples and not no_gpu_telemetry:
                 hw_reasons.append(
                     f"peak VRAM is 0.0 MB for source={hardware_summary.source!r} (expected > 0 MB)"
                 )
@@ -557,6 +631,7 @@ def evaluate_run(
                 "peak_vram_mb": _round_opt(peak_vram, 2),
                 "peak_ram_mb": _round_opt(peak_ram, 2),
                 "samples_count": samples_count,
+                "telemetry_valid": telemetry_valid,
             },
             threshold={
                 "target_vram_mb": round(float(profile.target_vram_mb), 2),
@@ -607,6 +682,7 @@ def evaluate_run(
         "loop_incidents": loop_incidents,
         "peak_vram_mb": _round_opt(peak_vram, 2),
         "peak_ram_mb": _round_opt(peak_ram, 2),
+        "hardware_telemetry_valid": telemetry_valid,
         "avg_vram_mb": _round_opt(avg_vram, 2),
         "avg_ram_mb": _round_opt(avg_ram, 2),
         "total_tasks": len(tasks),

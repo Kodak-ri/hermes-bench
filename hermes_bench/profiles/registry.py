@@ -123,8 +123,10 @@ def _build_or_merge_profile(
             "quantization": raw.get("quantization", "unknown"),
             "notes": raw.get("notes", ""),
             "target_context_tokens": 65536,
-            "target_vram_mb": 8192.0,
-            "target_ram_mb": 16384.0,
+            # Gate budgets (tetos) with headroom below the physical
+            # 8192 MB VRAM / 16384 MB RAM totals.
+            "target_vram_mb": 7168.0,
+            "target_ram_mb": 14336.0,
             "min_sustained_decode_tok_s_at_64k": 15.0,
             "require_clean_tool_calls": True,
             "require_no_loop": True,

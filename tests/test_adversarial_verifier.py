@@ -785,10 +785,10 @@ class TestHardwareAndProfileAdversarialCheats(unittest.TestCase):
     def test_vram_and_ram_budget_overruns_and_spoofed_flags_rejected(self) -> None:
         profile, tasks, _ = _good_tasks_and_hw("qwen3.6-baseline")
 
-        # Exceeding RTX 3060 Ti 8192 MB by 0.1 MB even when vram_within_budget=True is spoofed
+        # Exceeding the 7168 MB VRAM budget by 0.1 MB even when vram_within_budget=True is spoofed
         hw_vram_over = HardwareSummary(
-            target_vram_mb=8192.0,
-            target_ram_mb=16384.0,
+            target_vram_mb=7168.0,
+            target_ram_mb=14336.0,
             peak_vram_mb=7000.0,  # spoofed low peak
             peak_ram_mb=11000.0,
             avg_vram_mb=6500.0,
@@ -799,26 +799,26 @@ class TestHardwareAndProfileAdversarialCheats(unittest.TestCase):
             source="mock",
             samples=[
                 MemorySample(0.1, 6500.0, 8192.0, 10500.0, 16384.0, "mock", 4096),
-                MemorySample(0.2, 8192.1, 8192.0, 11000.0, 16384.0, "mock", 65536),
+                MemorySample(0.2, 7168.1, 8192.0, 11000.0, 16384.0, "mock", 65536),
             ],
         )
         ok_v, gates_v, _ = evaluate_run(profile, tasks, hw_vram_over)
         self.assertFalse(ok_v)
         self.assertFalse(next(g for g in gates_v if g.name == "hardware_budget").passed)
 
-        # Exceeding 16384 MB RAM by 0.1 MB
+        # Exceeding the 14336 MB RAM budget by 0.1 MB
         hw_ram_over = HardwareSummary(
-            target_vram_mb=8192.0,
-            target_ram_mb=16384.0,
+            target_vram_mb=7168.0,
+            target_ram_mb=14336.0,
             peak_vram_mb=6900.0,
-            peak_ram_mb=16384.1,
+            peak_ram_mb=14336.1,
             avg_vram_mb=6500.0,
             avg_ram_mb=12000.0,
             vram_within_budget=True,
             ram_within_budget=True,  # spoofed True
             samples_count=1,
             source="mock",
-            samples=[MemorySample(0.1, 6900.0, 8192.0, 16384.1, 16384.0, "mock", 65536)],
+            samples=[MemorySample(0.1, 6900.0, 8192.0, 14336.1, 16384.0, "mock", 65536)],
         )
         ok_r, gates_r, _ = evaluate_run(profile, tasks, hw_ram_over)
         self.assertFalse(ok_r)
@@ -829,8 +829,8 @@ class TestHardwareAndProfileAdversarialCheats(unittest.TestCase):
 
         # 1. Zero samples (even with within_budget flags spoofed True)
         hw_zero = HardwareSummary(
-            target_vram_mb=8192.0,
-            target_ram_mb=16384.0,
+            target_vram_mb=7168.0,
+            target_ram_mb=14336.0,
             peak_vram_mb=0.0,
             peak_ram_mb=0.0,
             avg_vram_mb=0.0,
@@ -847,8 +847,8 @@ class TestHardwareAndProfileAdversarialCheats(unittest.TestCase):
 
         # 2. Spoofed samples_count=5 with empty samples=[]
         hw_empty = HardwareSummary(
-            target_vram_mb=8192.0,
-            target_ram_mb=16384.0,
+            target_vram_mb=7168.0,
+            target_ram_mb=14336.0,
             peak_vram_mb=6000.0,
             peak_ram_mb=10000.0,
             avg_vram_mb=6000.0,
@@ -865,8 +865,8 @@ class TestHardwareAndProfileAdversarialCheats(unittest.TestCase):
 
         # 3. All-zero 0.0 MB readings under mock sampler
         hw_zero_mb = HardwareSummary(
-            target_vram_mb=8192.0,
-            target_ram_mb=16384.0,
+            target_vram_mb=7168.0,
+            target_ram_mb=14336.0,
             peak_vram_mb=0.0,
             peak_ram_mb=0.0,
             avg_vram_mb=0.0,
@@ -893,13 +893,13 @@ class TestHardwareAndProfileAdversarialCheats(unittest.TestCase):
     def test_exact_15_0_tok_s_fails_strictly_greater_than_gate(self) -> None:
         profile, tasks, hw = _good_tasks_and_hw("qwen3.6-baseline")
 
-        # Set every 64K task metric to EXACTLY 15.0 tok/s
+        # Set the long-generation (sustained_decode) metric to EXACTLY 15.0 tok/s
         exact_15_tasks: List[TaskResult] = []
         for t in tasks:
-            if t.category == "long_context":
+            if t.category == "sustained_decode":
                 m = _fast_metrics(
                     prompt_tokens=65536,
-                    decode_tokens=64,
+                    decode_tokens=768,
                     decode_tok_s=15.0,
                     prefill_tok_s=240.0,
                     context_tokens=65536,
@@ -929,10 +929,10 @@ class TestHardwareAndProfileAdversarialCheats(unittest.TestCase):
         # Confirm 15.01 tok/s passes
         just_above_tasks: List[TaskResult] = []
         for t in tasks:
-            if t.category == "long_context":
+            if t.category == "sustained_decode":
                 m = _fast_metrics(
                     prompt_tokens=65536,
-                    decode_tokens=64,
+                    decode_tokens=768,
                     decode_tok_s=15.01,
                     prefill_tok_s=240.0,
                     context_tokens=65536,
@@ -1039,8 +1039,8 @@ class TestGoodMockAudit(unittest.TestCase):
         report = run_benchmark(HintStrippingWrapper(), profile, seed=99)
         self.assertTrue(report.overall_passed)
         self.assertTrue(all(g.passed for g in report.gates))
-        self.assertLessEqual(report.hardware_summary.peak_vram_mb, 8192.0)
-        self.assertLessEqual(report.hardware_summary.peak_ram_mb, 16384.0)
+        self.assertLessEqual(report.hardware_summary.peak_vram_mb, 7168.0)
+        self.assertLessEqual(report.hardware_summary.peak_ram_mb, 14336.0)
         self.assertGreater(report.summary_metrics["sustained_decode_tok_s_64k"], 15.0)
 
 
@@ -1060,13 +1060,19 @@ class TestE2ECLIAndComparativeReports(unittest.TestCase):
             check=False,
         )
 
-    def test_cli_list_profiles_includes_all_five_profiles(self) -> None:
+    def test_cli_list_profiles_includes_all_six_profiles(self) -> None:
         proc = self._run_cli("list-profiles", "--json")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
-        for pid in ("qwen3.6-baseline", "pack-of-pups", "neutrino-2", "atomicchat-iq3", "puli"):
+        for pid in ("qwen3.6-baseline", "pack-of-pups", "neutrino-2", "atomicchat-iq3", "glimmer-1.5-iq3", "puli"):
             self.assertIn(pid, data)
         self.assertEqual(data["puli"]["status"], "observation")
+        self.assertEqual(data["pack-of-pups"]["quantization"], "ternary")
+        self.assertEqual(data["puli"]["quantization"], "ternary")
+        self.assertEqual(data["glimmer-1.5-iq3"]["quantization"], "IQ3")
+        for prof in data.values():
+            self.assertEqual(prof["target_vram_mb"], 7168.0)
+            self.assertEqual(prof["target_ram_mb"], 14336.0)
 
     def test_cli_e2e_run_and_reproducible_compare(self) -> None:
         with tempfile.TemporaryDirectory(prefix="hermes_e2e_verifier_") as tmp:

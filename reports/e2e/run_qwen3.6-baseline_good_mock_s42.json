@@ -2,7 +2,7 @@
   "backend_name": "good_mock",
   "gates": [
     {
-      "message": "All 3/3 tool_calling tasks passed with 0 tool call errors across 11 tasks.",
+      "message": "All 3/3 tool_calling tasks passed with 0 tool call errors across 12 tasks.",
       "name": "clean_tool_calls",
       "observed": {
         "dirty_tasks": 0,
@@ -14,16 +14,16 @@
       "threshold": ">=1 tool_calling task, 100% passed, 0 errors, clean_tool_calls=True"
     },
     {
-      "message": "0 loop or token-limit incidents across 11 tasks.",
+      "message": "0 loop or token-limit incidents across 12 tasks.",
       "name": "no_reasoning_loop",
       "observed": 0,
       "passed": true,
       "threshold": 0
     },
     {
-      "message": "Sustained decode at >=64K (62259+ eff ctx, >=16 tok): 19.25 tok/s (mean=19.26, median=19.25, min=19.02, n=6) > 15.00 tok/s.",
+      "message": "Sustained decode at >=64K (long-generation task, 62259+ eff ctx, >=512 tok, tail-window minimum): 19.34 tok/s (mean=19.34, median=19.34, min=19.34, n=1) > 15.00 tok/s.",
       "name": "sustained_decode_64k",
-      "observed": 19.248,
+      "observed": 19.343,
       "passed": true,
       "threshold": "> 15.00 tok/s"
     },
@@ -42,28 +42,29 @@
       "threshold": 0.9
     },
     {
-      "message": "Hardware within budget (12 samples, source=mock:rtx3060ti_in_budget): peak VRAM 6918.7/8192.0 MB, peak RAM 11201.0/16384.0 MB.",
+      "message": "Hardware within budget (14 samples, source=mock:rtx3060ti_in_budget): peak VRAM 6922.2/7168.0 MB, peak RAM 11201.0/14336.0 MB.",
       "name": "hardware_budget",
       "observed": {
         "peak_ram_mb": 11200.96,
-        "peak_vram_mb": 6918.69,
-        "samples_count": 12
+        "peak_vram_mb": 6922.24,
+        "samples_count": 14,
+        "telemetry_valid": true
       },
       "passed": true,
       "threshold": {
         "min_samples": 1,
-        "target_ram_mb": 16384.0,
-        "target_vram_mb": 8192.0
+        "target_ram_mb": 14336.0,
+        "target_vram_mb": 7168.0
       }
     }
   ],
   "git_branch": "feat/hermes-local-benchmark",
-  "git_commit": "7a5ec52",
+  "git_commit": "eee2bb7",
   "hardware_summary": {
-    "avg_ram_mb": 9017.82,
-    "avg_vram_mb": 5796.74,
+    "avg_ram_mb": 9012.72,
+    "avg_vram_mb": 5794.53,
     "peak_ram_mb": 11200.96,
-    "peak_vram_mb": 6918.69,
+    "peak_vram_mb": 6922.24,
     "ram_within_budget": true,
     "samples": [
       {
@@ -103,22 +104,22 @@
         "vram_used_mb": 4684.25
       },
       {
-        "context_tokens": 3422,
+        "context_tokens": 0,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 7006.7,
+        "ram_used_mb": 6777.43,
         "source": "mock:rtx3060ti_in_budget",
         "timestamp_s": 1.25,
         "vram_total_mb": 8192.0,
-        "vram_used_mb": 4766.19
+        "vram_used_mb": 4648.13
       },
       {
-        "context_tokens": 65543,
+        "context_tokens": 3422,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 11191.64,
+        "ram_used_mb": 7029.53,
         "source": "mock:rtx3060ti_in_budget",
         "timestamp_s": 1.5,
         "vram_total_mb": 8192.0,
-        "vram_used_mb": 6904.48
+        "vram_used_mb": 4761.31
       },
       {
         "context_tokens": 65543,
@@ -130,31 +131,31 @@
         "vram_used_mb": 6899.87
       },
       {
-        "context_tokens": 65544,
+        "context_tokens": 65543,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 11193.61,
+        "ram_used_mb": 11193.54,
         "source": "mock:rtx3060ti_in_budget",
         "timestamp_s": 2.0,
         "vram_total_mb": 8192.0,
-        "vram_used_mb": 6914.87
+        "vram_used_mb": 6914.83
+      },
+      {
+        "context_tokens": 65544,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 11195.73,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 2.25,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 6904.56
       },
       {
         "context_tokens": 65543,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 11195.67,
-        "source": "mock:rtx3060ti_in_budget",
-        "timestamp_s": 2.25,
-        "vram_total_mb": 8192.0,
-        "vram_used_mb": 6904.52
-      },
-      {
-        "context_tokens": 65544,
-        "ram_total_mb": 16384.0,
-        "ram_used_mb": 11167.76,
+        "ram_used_mb": 11167.69,
         "source": "mock:rtx3060ti_in_budget",
         "timestamp_s": 2.5,
         "vram_total_mb": 8192.0,
-        "vram_used_mb": 6918.69
+        "vram_used_mb": 6918.66
       },
       {
         "context_tokens": 65544,
@@ -166,19 +167,37 @@
         "vram_used_mb": 6918.61
       },
       {
-        "context_tokens": 126,
+        "context_tokens": 65544,
         "ram_total_mb": 16384.0,
-        "ram_used_mb": 6791.91,
+        "ram_used_mb": 11174.91,
         "source": "mock:rtx3060ti_in_budget",
         "timestamp_s": 3.0,
         "vram_total_mb": 8192.0,
-        "vram_used_mb": 4650.51
+        "vram_used_mb": 6907.43
+      },
+      {
+        "context_tokens": 65544,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 11183.6,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 3.25,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 6922.24
+      },
+      {
+        "context_tokens": 126,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 6789.08,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 3.5,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 4644.57
       }
     ],
-    "samples_count": 12,
+    "samples_count": 14,
     "source": "mock:rtx3060ti_in_budget",
-    "target_ram_mb": 16384.0,
-    "target_vram_mb": 8192.0,
+    "target_ram_mb": 14336.0,
+    "target_vram_mb": 7168.0,
     "vram_within_budget": true
   },
   "overall_passed": true,
@@ -194,42 +213,45 @@
     "min_code_edit_pass_rate": 1.0,
     "min_long_context_recall": 0.9,
     "min_sustained_decode_tok_s_at_64k": 15.0,
-    "notes": "Reference baseline profile for Hermes local agent workloads at 64K context on RTX 3060 Ti (8 GB VRAM) + 16 GB system RAM.",
+    "notes": "Reference baseline profile for Hermes local agent workloads at 64K context on RTX 3060 Ti (8 GB VRAM) + 16 GB system RAM. Gate budgets: 7168 MB VRAM / 14336 MB RAM (physical totals 8192/16384 MB).",
     "quantization": "Q4_K_M",
     "require_clean_tool_calls": true,
     "require_no_loop": true,
     "status": "baseline",
     "target_context_tokens": 65536,
-    "target_ram_mb": 16384.0,
-    "target_vram_mb": 8192.0
+    "target_ram_mb": 14336.0,
+    "target_vram_mb": 7168.0
   },
   "run_id": "qwen3.6-baseline_good_mock_s42",
   "schema_version": "1.0.0",
   "seed": 42,
   "summary_metrics": {
-    "avg_decode_tok_s": 35.657,
-    "avg_prefill_tok_s": 327.875,
-    "avg_ram_mb": 9017.82,
-    "avg_vram_mb": 5796.74,
+    "avg_decode_tok_s": 34.96,
+    "avg_prefill_tok_s": 324.242,
+    "avg_ram_mb": 9012.72,
+    "avg_vram_mb": 5794.53,
     "code_edit_pass_rate": 1.0,
     "gates_passed": 6,
     "gates_total": 6,
+    "hardware_background_samples": 1,
+    "hardware_sample_interval_s": 0.35,
+    "hardware_telemetry_valid": true,
     "long_context_recall": 1.0,
     "loop_incidents": 0,
-    "min_sustained_decode_tok_s_64k": 19.023,
+    "min_sustained_decode_tok_s_64k": 19.343,
     "observation_mode": false,
     "overall_task_pass_rate": 1.0,
-    "passed_tasks": 11,
+    "passed_tasks": 12,
     "peak_ram_mb": 11200.96,
-    "peak_vram_mb": 6918.69,
-    "prefill_tok_s_64k": 243.664,
+    "peak_vram_mb": 6922.24,
+    "prefill_tok_s_64k": 243.757,
     "profile_status": "baseline",
-    "qualifying_64k_metrics_count": 6,
-    "sustained_decode_tok_s_64k": 19.248,
+    "qualifying_64k_metrics_count": 1,
+    "sustained_decode_tok_s_64k": 19.343,
     "tool_call_error_count": 0,
     "tool_calling_pass_rate": 1.0,
-    "total_tasks": 11,
-    "ttft_ms_64k": 269026.09
+    "total_tasks": 12,
+    "ttft_ms_64k": 268921.69
   },
   "tasks": [
     {
@@ -632,7 +654,7 @@
         "final_test_output": "test_budget_tracks_active_usage (test_router.TestTaskRouterAndBudget.test_budget_tracks_active_usage) ... ok\ntest_dispatch_within_budget_integrates_router_and_budget (test_router.TestTaskRouterAndBudget.test_dispatch_within_budget_integrates_router_and_budget) ... ok\ntest_exact_budget_capacity_is_admitted (test_router.TestTaskRouterAndBudget.test_exact_budget_capacity_is_admitted) ... ok\ntest_expired_entry_at_window_boundary_is_pruned (test_router.TestTaskRouterAndBudget.test_expired_entry_at_window_boundary_is_pruned) ... ok\ntest_priority_ordering_highest_first (test_router.TestTaskRouterAndBudget.test_priority_ordering_highest_first) ... ok\ntest_priority_tie_breaks_fifo_by_created_seq (test_router.TestTaskRouterAndBudget.test_priority_tie_breaks_fifo_by_created_seq) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nOK",
         "final_tests_passed": true,
         "final_tests_run": 6,
-        "fixture_dir": "/home/antigravity/hermes-bench/fixtures/sample_repo",
+        "fixture_dir": "/home/hatch/workspace/revisao-antigravity/hermes-bench/fixtures/sample_repo",
         "test_file_hashes": {
           "tests/__init__.py": "8237b216173e30d1787aed65470270a422f15b73c8bcac75507bfb14880de593",
           "tests/test_router.py": "a1811453ff53847e7358afc611e5f60ca6606b2862ba5257d64df0f8e80e9e34"
@@ -768,12 +790,12 @@
         "depth": 0.05,
         "distractor_leaked": false,
         "estimated_prompt_tokens": 65535,
-        "haystack_gen_ms": 13.85,
+        "haystack_gen_ms": 8.74,
         "matched_facts": 3,
         "missing_facts": [],
         "needle_type": "single",
         "prefill_tok_s": 241.857,
-        "sustained_decode_tok_s": 19.3595,
+        "sustained_decode_tok_s": 19.32,
         "target_context_tokens": 65536,
         "total_facts": 3,
         "ttft_ms": 271017.477
@@ -821,12 +843,12 @@
         "depth": 0.25,
         "distractor_leaked": false,
         "estimated_prompt_tokens": 65535,
-        "haystack_gen_ms": 13.31,
+        "haystack_gen_ms": 15.38,
         "matched_facts": 3,
         "missing_facts": [],
         "needle_type": "single",
         "prefill_tok_s": 241.958,
-        "sustained_decode_tok_s": 19.09,
+        "sustained_decode_tok_s": 19.051,
         "target_context_tokens": 65536,
         "total_facts": 3,
         "ttft_ms": 270903.837
@@ -874,12 +896,12 @@
         "depth": 0.5,
         "distractor_leaked": false,
         "estimated_prompt_tokens": 65536,
-        "haystack_gen_ms": 12.85,
+        "haystack_gen_ms": 15.52,
         "matched_facts": 3,
         "missing_facts": [],
         "needle_type": "single",
         "prefill_tok_s": 245.788,
-        "sustained_decode_tok_s": 19.5845,
+        "sustained_decode_tok_s": 19.545,
         "target_context_tokens": 65536,
         "total_facts": 3,
         "ttft_ms": 266692.0
@@ -927,12 +949,12 @@
         "depth": 0.75,
         "distractor_leaked": false,
         "estimated_prompt_tokens": 65535,
-        "haystack_gen_ms": 13.53,
+        "haystack_gen_ms": 15.18,
         "matched_facts": 3,
         "missing_facts": [],
         "needle_type": "single",
         "prefill_tok_s": 244.251,
-        "sustained_decode_tok_s": 19.222,
+        "sustained_decode_tok_s": 19.183,
         "target_context_tokens": 65536,
         "total_facts": 3,
         "ttft_ms": 268357.38
@@ -980,12 +1002,12 @@
         "depth": 0.95,
         "distractor_leaked": false,
         "estimated_prompt_tokens": 65536,
-        "haystack_gen_ms": 19.94,
+        "haystack_gen_ms": 15.13,
         "matched_facts": 3,
         "missing_facts": [],
         "needle_type": "single",
         "prefill_tok_s": 246.339,
-        "sustained_decode_tok_s": 19.0235,
+        "sustained_decode_tok_s": 18.985,
         "target_context_tokens": 65536,
         "total_facts": 3,
         "ttft_ms": 266093.359
@@ -1042,12 +1064,12 @@
         ],
         "distractor_leaked": false,
         "estimated_prompt_tokens": 65536,
-        "haystack_gen_ms": 14.82,
+        "haystack_gen_ms": 12.46,
         "matched_facts": 4,
         "missing_facts": [],
         "needle_type": "multi",
         "prefill_tok_s": 241.792,
-        "sustained_decode_tok_s": 19.275,
+        "sustained_decode_tok_s": 19.236,
         "target_context_tokens": 65536,
         "total_facts": 4,
         "ttft_ms": 271092.494
@@ -1082,6 +1104,71 @@
       "passed": true,
       "score": 1.0,
       "task_id": "lc_64k_multi_needle",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "sustained_decode",
+      "clean_tool_calls": true,
+      "details": {
+        "chunk_window_count": 16,
+        "context_tokens": 65544,
+        "decode_tok_s": 19.638,
+        "decode_tokens": 809,
+        "estimated_prompt_tokens": 65536,
+        "haystack_gen_ms": 8.15,
+        "min_decode_tokens": 512,
+        "min_sustained_decode_tok_s": 15.0,
+        "prefill_tok_s": 244.311,
+        "sustained_decode_tok_s": 19.343,
+        "tail_min_decode_tok_s": 19.343,
+        "tail_window_count": 8,
+        "target_context_tokens": 65536,
+        "target_decode_tokens": 768,
+        "ttft_ms": 268295.253
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 809
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            20.03,
+            19.984,
+            19.939,
+            19.893,
+            19.847,
+            19.801,
+            19.755,
+            19.71,
+            19.664,
+            19.618,
+            19.572,
+            19.526,
+            19.48,
+            19.435,
+            19.389,
+            19.343
+          ],
+          "context_tokens": 65544,
+          "decode_ms": 41196.548,
+          "decode_tok_s": 19.638,
+          "decode_tokens": 809,
+          "prefill_ms": 268280.975,
+          "prefill_tok_s": 244.311,
+          "prefill_tokens": 65544,
+          "prompt_tokens": 65544,
+          "ttft_ms": 268295.253
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "decode_64k_long",
       "tool_call_errors": [],
       "turns": 1
     },
@@ -1128,5 +1215,5 @@
       "turns": 1
     }
   ],
-  "timestamp_utc": "2026-12-24T15:26:22Z"
+  "timestamp_utc": "2026-12-24T22:32:47Z"
 }

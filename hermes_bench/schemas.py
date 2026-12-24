@@ -93,7 +93,7 @@ class HardwareSummary:
 @dataclass
 class TaskResult:
     task_id: str
-    category: str  # "tool_calling" | "code_edit" | "long_context" | "loop_stress"
+    category: str  # "tool_calling" | "code_edit" | "long_context" | "sustained_decode" | "loop_stress"
     passed: bool
     score: float  # 0.0 to 1.0
     turns: int
@@ -121,8 +121,11 @@ class ModelProfile:
     quantization: str
     notes: str
     target_context_tokens: int = 65536
-    target_vram_mb: float = 8192.0
-    target_ram_mb: float = 16384.0
+    # Gate budgets (tetos), NOT physical totals: the RTX 3060 Ti has 8192 MB
+    # VRAM and the host 16384 MB RAM, but a run must leave headroom for the
+    # desktop/OS, so peaks are gated at 7168 MB VRAM / 14336 MB RAM.
+    target_vram_mb: float = 7168.0
+    target_ram_mb: float = 14336.0
     min_sustained_decode_tok_s_at_64k: float = 15.0
     require_clean_tool_calls: bool = True
     require_no_loop: bool = True
@@ -172,4 +175,5 @@ class HardwareSampler(Protocol):
     source: str
 
     def sample(self, context_tokens: int = 0) -> MemorySample: ...
-    def summarize(self, target_vram_mb: float = 8192.0, target_ram_mb: float = 16384.0) -> HardwareSummary: ...
+    # Defaults are the gate budgets (7168/14336 MB), not the physical totals.
+    def summarize(self, target_vram_mb: float = 7168.0, target_ram_mb: float = 14336.0) -> HardwareSummary: ...

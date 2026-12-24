@@ -66,8 +66,8 @@ def _make_hardware(
     *,
     peak_vram_mb: float = 6900.0,
     peak_ram_mb: float = 11200.0,
-    target_vram_mb: float = 8192.0,
-    target_ram_mb: float = 16384.0,
+    target_vram_mb: float = 7168.0,
+    target_ram_mb: float = 14336.0,
     samples_count: int = 4,
     vram_within_budget: Optional[bool] = None,
     ram_within_budget: Optional[bool] = None,
@@ -80,9 +80,9 @@ def _make_hardware(
             MemorySample(
                 timestamp_s=float(i),
                 vram_used_mb=peak_vram_mb,
-                vram_total_mb=target_vram_mb,
+                vram_total_mb=8192.0,
                 ram_used_mb=peak_ram_mb,
-                ram_total_mb=target_ram_mb,
+                ram_total_mb=16384.0,
                 source="mock",
                 context_tokens=65536 if i == samples_count - 1 else 4096,
             )
@@ -107,7 +107,7 @@ def _make_passing_tasks(
     *,
     decode_tok_s_64k: float = 19.5,
     chunk_decode_tok_s: Optional[List[float]] = None,
-    decode_tokens_64k: int = 64,
+    decode_tokens_64k: int = 768,
     context_tokens_64k: int = 65536,
     decode_ms_64k: Optional[float] = None,
 ) -> List[TaskResult]:
@@ -119,6 +119,16 @@ def _make_passing_tasks(
         ttft_ms=45.0,
     )
     lc_metric = _make_metrics(
+        context_tokens=context_tokens_64k,
+        decode_tokens=decode_tokens_64k,
+        decode_tok_s=decode_tok_s_64k,
+        prefill_tok_s=240.0,
+        chunk_decode_tok_s=chunk_decode_tok_s,
+        decode_ms=decode_ms_64k,
+        ttft_ms=280.0,
+    )
+    # The decode gate is fed exclusively by this long-generation task.
+    sd_metric = _make_metrics(
         context_tokens=context_tokens_64k,
         decode_tokens=decode_tokens_64k,
         decode_tok_s=decode_tok_s_64k,
@@ -196,6 +206,16 @@ def _make_passing_tasks(
             details={"depth": 0.95, "context_tokens": context_tokens_64k},
         ),
         TaskResult(
+            task_id="decode_64k_long",
+            category="sustained_decode",
+            passed=True,
+            score=1.0,
+            turns=1,
+            clean_tool_calls=True,
+            metrics=[sd_metric],
+            details={"context_tokens": context_tokens_64k, "decode_tokens": decode_tokens_64k},
+        ),
+        TaskResult(
             task_id="ls_loop_stress",
             category="loop_stress",
             passed=True,
@@ -233,13 +253,14 @@ def _make_run_report(
 
 
 class TestProfilesRegistry(unittest.TestCase):
-    def test_builtin_five_profiles_and_calibration(self) -> None:
+    def test_builtin_six_profiles_and_calibration(self) -> None:
         profiles = load_profiles()
         expected_ids = [
             "qwen3.6-baseline",
             "pack-of-pups",
             "neutrino-2",
             "atomicchat-iq3",
+            "glimmer-1.5-iq3",
             "puli",
         ]
         self.assertEqual(list(profiles.keys()), expected_ids)
@@ -250,6 +271,7 @@ class TestProfilesRegistry(unittest.TestCase):
             "pack-of-pups": ("Pack of Pups", "candidate"),
             "neutrino-2": ("Neutrino-2", "candidate"),
             "atomicchat-iq3": ("AtomicChat IQ3", "candidate"),
+            "glimmer-1.5-iq3": ("Glimmer 1.5 IQ3", "candidate"),
             "puli": ("Puli", "observation"),
         }
         for pid, (display_name, status) in expected_meta.items():
@@ -257,13 +279,18 @@ class TestProfilesRegistry(unittest.TestCase):
             self.assertEqual(prof.display_name, display_name)
             self.assertEqual(prof.status, status)
             self.assertEqual(prof.target_context_tokens, 65536)
-            self.assertEqual(prof.target_vram_mb, 8192.0)
-            self.assertEqual(prof.target_ram_mb, 16384.0)
+            self.assertEqual(prof.target_vram_mb, 7168.0)
+            self.assertEqual(prof.target_ram_mb, 14336.0)
             self.assertEqual(prof.min_sustained_decode_tok_s_at_64k, 15.0)
             self.assertTrue(prof.require_clean_tool_calls)
             self.assertTrue(prof.require_no_loop)
             self.assertEqual(prof.min_code_edit_pass_rate, 1.0)
             self.assertEqual(prof.min_long_context_recall, 0.90)
+
+        # Pack of Pups and Puli are ternary models, not Q4_K_M.
+        self.assertEqual(get_profile("pack-of-pups").quantization, "ternary")
+        self.assertEqual(get_profile("puli").quantization, "ternary")
+        self.assertEqual(get_profile("glimmer-1.5-iq3").quantization, "IQ3")
 
         puli = get_profile("puli")
         self.assertIn("em observação", puli.notes.lower())
@@ -302,7 +329,7 @@ class TestProfilesRegistry(unittest.TestCase):
             puli = get_profile("puli", config_path=str(cfg1))
             self.assertEqual(puli.quantization, "IQ4_XS")
             self.assertEqual(puli.status, "observation")
-            self.assertEqual(puli.target_vram_mb, 8192.0)
+            self.assertEqual(puli.target_vram_mb, 7168.0)
             self.assertEqual(puli.extra.get("observation_label"), "em observação")
             self.assertEqual(puli.extra.get("experiment"), "v2")
 
@@ -394,7 +421,7 @@ class TestCutoffGateEvaluator(unittest.TestCase):
         }
         self.assertTrue(required_summary_keys.issubset(summary.keys()))
         self.assertGreater(summary["prefill_tok_s_64k"], 200.0)
-        self.assertAlmostEqual(summary["sustained_decode_tok_s_64k"], 19.3, places=2)
+        self.assertAlmostEqual(summary["sustained_decode_tok_s_64k"], 19.2, places=2)  # tail-window minimum
         self.assertEqual(summary["tool_calling_pass_rate"], 1.0)
         self.assertEqual(summary["code_edit_pass_rate"], 1.0)
         self.assertEqual(summary["long_context_recall"], 1.0)
@@ -434,7 +461,7 @@ class TestCutoffGateEvaluator(unittest.TestCase):
         self.assertTrue(self._gate_by_name(gates3, "sustained_decode_64k").passed)
 
     def test_sustained_decode_tiny_burst_and_tail_throttle_and_prefill_spoof_fail(self) -> None:
-        # 1. Tiny burst (decode_tokens=15 < 16) at 64K fails
+        # 1. Tiny burst (decode_tokens=15 << 512 minimum) at 64K fails
         tasks_tiny = _make_passing_tasks(decode_tok_s_64k=80.0, decode_tokens_64k=15)
         overall, gates, _ = evaluate_run(self.baseline, tasks_tiny, _make_hardware())
         self.assertFalse(overall)
@@ -453,8 +480,8 @@ class TestCutoffGateEvaluator(unittest.TestCase):
         # 3. Prefill speed spoofed into decode_tok_s while decode_ms shows 10 tok/s fails
         tasks_spoof = _make_passing_tasks(
             decode_tok_s_64k=240.0,
-            decode_tokens_64k=32,
-            decode_ms_64k=3200.0,  # physically 10.0 tok/s
+            decode_tokens_64k=768,
+            decode_ms_64k=76800.0,  # physically 10.0 tok/s
         )
         overall3, gates3, summary3 = evaluate_run(self.baseline, tasks_spoof, _make_hardware())
         self.assertFalse(overall3)
@@ -628,17 +655,18 @@ class TestCutoffGateEvaluator(unittest.TestCase):
         self.assertTrue(good_overall)
 
     def test_sustained_decode_rejects_non_long_context_spoof_and_4k_estimated_prompt(self) -> None:
-        # Repro 1a: short tool_calling/code_edit turns claim 65536 ctx @ 40 tok/s while
-        # all real 64K long_context tasks run at 11.0 tok/s -> MUST FAIL.
+        # Repro 1a: short tool_calling/code_edit turns claim 65536 ctx, 768
+        # decode tokens @ 40 tok/s while the real long-generation task runs
+        # at 11.0 tok/s -> MUST FAIL (only sustained_decode feeds the gate).
         tasks = _make_passing_tasks(decode_tok_s_64k=11.0)
         spoof_metric = _make_metrics(
             context_tokens=65536,
-            decode_tokens=40,
+            decode_tokens=768,
             decode_tok_s=40.0,
             chunk_decode_tok_s=[40.0, 40.0, 40.0, 40.0],
         )
         for t in tasks:
-            if t.category != "long_context":
+            if t.category not in ("long_context", "sustained_decode"):
                 t.metrics = [spoof_metric, spoof_metric]
         overall, gates, summary = evaluate_run(self.baseline, tasks, _make_hardware())
         self.assertFalse(overall)
@@ -649,7 +677,7 @@ class TestCutoffGateEvaluator(unittest.TestCase):
         # while task.details["estimated_prompt_tokens"] ~= 4096 -> MUST FAIL.
         tasks_4k_lie = _make_passing_tasks(decode_tok_s_64k=25.0, context_tokens_64k=65536)
         for t in tasks_4k_lie:
-            if t.category == "long_context":
+            if t.category in ("long_context", "sustained_decode"):
                 t.details["estimated_prompt_tokens"] = 4096
         overall2, gates2, summary2 = evaluate_run(self.baseline, tasks_4k_lie, _make_hardware())
         self.assertFalse(overall2)
@@ -658,7 +686,7 @@ class TestCutoffGateEvaluator(unittest.TestCase):
 
         # Fast outlier cannot mask majority slow 64K runs (min(mean, median) <= 15.0)
         tasks_outlier = _make_passing_tasks(decode_tok_s_64k=11.0)
-        fast_metric = _make_metrics(context_tokens=65536, decode_tokens=64, decode_tok_s=90.0)
+        fast_metric = _make_metrics(context_tokens=65536, decode_tokens=768, decode_tok_s=90.0)
         for t in tasks_outlier:
             if t.task_id == "lc_64k_d05":
                 t.metrics = [fast_metric]
@@ -670,7 +698,7 @@ class TestCutoffGateEvaluator(unittest.TestCase):
         # Spoofed context_tokens=65536 with tiny prompt_tokens=512 -> MUST FAIL.
         tasks_prompt_lie = _make_passing_tasks(decode_tok_s_64k=25.0)
         for t in tasks_prompt_lie:
-            if t.category == "long_context":
+            if t.category in ("long_context", "sustained_decode"):
                 t.metrics[0].prompt_tokens = 512
         overall4, gates4, _ = evaluate_run(self.baseline, tasks_prompt_lie, _make_hardware())
         self.assertFalse(overall4)
@@ -681,8 +709,8 @@ class TestCutoffGateEvaluator(unittest.TestCase):
 
         # Repro 2a: samples_count > 0 but samples=[] -> MUST FAIL.
         hw_empty = HardwareSummary(
-            target_vram_mb=8192.0,
-            target_ram_mb=16384.0,
+            target_vram_mb=7168.0,
+            target_ram_mb=14336.0,
             peak_vram_mb=6000.0,
             peak_ram_mb=10000.0,
             avg_vram_mb=6000.0,
@@ -699,8 +727,8 @@ class TestCutoffGateEvaluator(unittest.TestCase):
 
         # Repro 2b: all-zero 0.0 MB readings under mock source -> MUST FAIL.
         hw_zero = HardwareSummary(
-            target_vram_mb=8192.0,
-            target_ram_mb=16384.0,
+            target_vram_mb=7168.0,
+            target_ram_mb=14336.0,
             peak_vram_mb=0.0,
             peak_ram_mb=0.0,
             avg_vram_mb=0.0,
@@ -715,10 +743,11 @@ class TestCutoffGateEvaluator(unittest.TestCase):
         self.assertFalse(overall2)
         self.assertFalse(self._gate_by_name(gates2, "hardware_budget").passed)
 
-        # Zero VRAM with positive RAM on explicit no_gpu source -> PASSES.
+        # Zero VRAM on an explicit no_gpu source -> run INVALID, gate FAILS
+        # (absent GPU telemetry is not evidence the budget was respected).
         hw_no_gpu = HardwareSummary(
-            target_vram_mb=8192.0,
-            target_ram_mb=16384.0,
+            target_vram_mb=7168.0,
+            target_ram_mb=14336.0,
             peak_vram_mb=0.0,
             peak_ram_mb=6400.0,
             avg_vram_mb=0.0,
@@ -729,9 +758,10 @@ class TestCutoffGateEvaluator(unittest.TestCase):
             source="system:procfs_no_gpu",
             samples=[MemorySample(0.1, 0.0, 0.0, 6400.0, 16384.0, "system:procfs_no_gpu", 65536)],
         )
-        overall3, gates3, _ = evaluate_run(self.baseline, tasks, hw_no_gpu)
-        self.assertTrue(overall3)
-        self.assertTrue(self._gate_by_name(gates3, "hardware_budget").passed)
+        overall3, gates3, summary3 = evaluate_run(self.baseline, tasks, hw_no_gpu)
+        self.assertFalse(overall3)
+        self.assertFalse(self._gate_by_name(gates3, "hardware_budget").passed)
+        self.assertFalse(summary3["hardware_telemetry_valid"])
 
 
 class TestReportingAndComparator(unittest.TestCase):
