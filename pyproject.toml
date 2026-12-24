@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hermes-bench"
+version = "0.1.0"
+description = "Pure-stdlib reproducible local LLM benchmark suite for the Hermes agent (64K context, RTX 3060 Ti 8GB + 16GB RAM)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+hermes-bench = "hermes_bench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["hermes_bench*"]
+
+[tool.setuptools.package-data]
+hermes_bench = ["profiles/*.json"]
