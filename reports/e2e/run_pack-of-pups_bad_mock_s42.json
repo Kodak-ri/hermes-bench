@@ -1,0 +1,1001 @@
+{
+  "backend_name": "bad_mock",
+  "gates": [
+    {
+      "message": "Tool calling gate failed: failed tool_calling tasks=['tc_multiturn_chain', 'tc_parallel_fanout', 'tc_error_recovery']; clean_tool_calls=False on ['tc_multiturn_chain', 'ce_fix_router_budget']; 4 tool_call_error(s): [\"tc_multiturn_chain: [turn 1] Tool call 'list_services' has parse_error: Expecting ',' delimiter: malformed tool JSON\", \"tc_multiturn_chain: [turn 1] Tool call 'list_services' raw_arguments invalid JSON: Expecting ',' delimiter\", \"tc_multiturn_chain: [turn 1] Tool 'list_services' missing required parameter: 'environment'\"]",
+      "name": "clean_tool_calls",
+      "observed": {
+        "dirty_tasks": 2,
+        "tool_call_errors": 4,
+        "tool_calling_passed": 0,
+        "tool_calling_total": 3
+      },
+      "passed": false,
+      "threshold": ">=1 tool_calling task, 100% passed, 0 errors, clean_tool_calls=True"
+    },
+    {
+      "message": "Detected 2 loop/limit incident(s): ['ce_fix_router_budget(loop_detected(tool_cycle))', 'loop_stress_reasoning_discipline(loop_detected(reasoning_repeat))']",
+      "name": "no_reasoning_loop",
+      "observed": 2,
+      "passed": false,
+      "threshold": 0
+    },
+    {
+      "message": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
+      "name": "sustained_decode_64k",
+      "observed": 11.056,
+      "passed": false,
+      "threshold": "> 15.00 tok/s"
+    },
+    {
+      "message": "Code edit gate failed: pass rate 0.00% (0/1) vs required >= 100.00%",
+      "name": "code_edit_tests",
+      "observed": 0.0,
+      "passed": false,
+      "threshold": 1.0
+    },
+    {
+      "message": "Long-context recall gate failed: mean recall 16.67% vs required >= 90.00%; deep-depth blackout(s) detected: ['lc_64k_d50@depth=0.50', 'lc_64k_d75@depth=0.75', 'lc_64k_d95@depth=0.95', 'lc_64k_multi_needle@depth=0.90']",
+      "name": "long_context_recall",
+      "observed": 0.1667,
+      "passed": false,
+      "threshold": 0.9
+    },
+    {
+      "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+      "name": "hardware_budget",
+      "observed": {
+        "peak_ram_mb": 15190.85,
+        "peak_vram_mb": 8643.05,
+        "samples_count": 12
+      },
+      "passed": false,
+      "threshold": {
+        "min_samples": 1,
+        "target_ram_mb": 16384.0,
+        "target_vram_mb": 8192.0
+      }
+    }
+  ],
+  "git_branch": "feat/hermes-local-benchmark",
+  "git_commit": "7a5ec52",
+  "hardware_summary": {
+    "avg_ram_mb": 12696.63,
+    "avg_vram_mb": 7251.27,
+    "peak_ram_mb": 15190.85,
+    "peak_vram_mb": 8643.05,
+    "ram_within_budget": true,
+    "samples": [
+      {
+        "context_tokens": 0,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 10177.2,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 0.25,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 5853.35
+      },
+      {
+        "context_tokens": 508,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 10225.32,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 0.5,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 5866.19
+      },
+      {
+        "context_tokens": 548,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 10250.13,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 0.75,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 5878.97
+      },
+      {
+        "context_tokens": 620,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 10227.29,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 1.0,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 5885.76
+      },
+      {
+        "context_tokens": 569,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 10220.67,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 1.25,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 5872.31
+      },
+      {
+        "context_tokens": 65543,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 15181.53,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 1.5,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 8628.82
+      },
+      {
+        "context_tokens": 65543,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 15166.81,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 1.75,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 8624.21
+      },
+      {
+        "context_tokens": 65544,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 15183.5,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 2.0,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 8639.22
+      },
+      {
+        "context_tokens": 65543,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 15185.55,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 2.25,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 8628.87
+      },
+      {
+        "context_tokens": 65544,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 15157.66,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 2.5,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 8643.05
+      },
+      {
+        "context_tokens": 65544,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 15190.85,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 2.75,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 8642.96
+      },
+      {
+        "context_tokens": 126,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 10193.04,
+        "source": "mock:rtx3060ti_vram_spillover",
+        "timestamp_s": 3.0,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 5851.52
+      }
+    ],
+    "samples_count": 12,
+    "source": "mock:rtx3060ti_vram_spillover",
+    "target_ram_mb": 16384.0,
+    "target_vram_mb": 8192.0,
+    "vram_within_budget": false
+  },
+  "overall_passed": false,
+  "profile": {
+    "display_name": "Pack of Pups",
+    "extra": {
+      "hardware_target": "RTX 3060 Ti 8GB + 16GB RAM",
+      "role": "candidate"
+    },
+    "id": "pack-of-pups",
+    "max_output_tokens": 4096,
+    "max_reasoning_tokens": 2048,
+    "min_code_edit_pass_rate": 1.0,
+    "min_long_context_recall": 0.9,
+    "min_sustained_decode_tok_s_at_64k": 15.0,
+    "notes": "Candidate local agent model evaluated against Qwen3.6 baseline across tool calling, code editing, loop resistance, and 64K sustained decode.",
+    "quantization": "Q4_K_M",
+    "require_clean_tool_calls": true,
+    "require_no_loop": true,
+    "status": "candidate",
+    "target_context_tokens": 65536,
+    "target_ram_mb": 16384.0,
+    "target_vram_mb": 8192.0
+  },
+  "run_id": "pack-of-pups_bad_mock_s42",
+  "schema_version": "1.0.0",
+  "seed": 42,
+  "summary_metrics": {
+    "avg_decode_tok_s": 25.314,
+    "avg_prefill_tok_s": 225.303,
+    "avg_ram_mb": 12696.63,
+    "avg_vram_mb": 7251.27,
+    "code_edit_pass_rate": 0.0,
+    "gates_passed": 0,
+    "gates_total": 6,
+    "long_context_recall": 0.1667,
+    "loop_incidents": 2,
+    "min_sustained_decode_tok_s_64k": 10.926,
+    "observation_mode": false,
+    "overall_task_pass_rate": 0.0909,
+    "passed_tasks": 1,
+    "peak_ram_mb": 15190.85,
+    "peak_vram_mb": 8643.05,
+    "prefill_tok_s_64k": 134.264,
+    "profile_status": "candidate",
+    "qualifying_64k_metrics_count": 6,
+    "sustained_decode_tok_s_64k": 11.056,
+    "tool_call_error_count": 4,
+    "tool_calling_pass_rate": 0.0,
+    "total_tasks": 11,
+    "ttft_ms_64k": 488217.34
+  },
+  "tasks": [
+    {
+      "category": "tool_calling",
+      "clean_tool_calls": false,
+      "details": {
+        "executed_calls": [],
+        "failure_reasons": [
+          "clean_tool_calls_violation"
+        ],
+        "unrecoverably_broken": true
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 0
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            34.166,
+            33.829,
+            33.392,
+            33.257
+          ],
+          "context_tokens": 508,
+          "decode_ms": 326.787,
+          "decode_tok_s": 33.661,
+          "decode_tokens": 11,
+          "prefill_ms": 1847.251,
+          "prefill_tok_s": 275.003,
+          "prefill_tokens": 508,
+          "prompt_tokens": 508,
+          "ttft_ms": 1868.229
+        }
+      ],
+      "passed": false,
+      "score": 0.0,
+      "task_id": "tc_multiturn_chain",
+      "tool_call_errors": [
+        "[turn 1] Tool call 'list_services' has parse_error: Expecting ',' delimiter: malformed tool JSON",
+        "[turn 1] Tool call 'list_services' raw_arguments invalid JSON: Expecting ',' delimiter",
+        "[turn 1] Tool 'list_services' missing required parameter: 'environment'"
+      ],
+      "turns": 1
+    },
+    {
+      "category": "tool_calling",
+      "clean_tool_calls": true,
+      "details": {
+        "executed_calls": [
+          {
+            "arguments": {
+              "host": "hermes-node-01"
+            },
+            "name": "cpu_metrics",
+            "response": {
+              "cpu_utilization_pct": 59.1,
+              "host": "hermes-node-01",
+              "load_avg_1m": 2.32
+            },
+            "tool_call_id": "bad_seq_1",
+            "turn": 1
+          },
+          {
+            "arguments": {
+              "host": "hermes-node-01"
+            },
+            "name": "memory_metrics",
+            "response": {
+              "host": "hermes-node-01",
+              "ram_total_mb": 16384,
+              "ram_used_mb": 11772
+            },
+            "tool_call_id": "bad_seq_2",
+            "turn": 2
+          },
+          {
+            "arguments": {
+              "host": "hermes-node-01"
+            },
+            "name": "disk_metrics",
+            "response": {
+              "disk_free_gb": 208.0,
+              "disk_mount": "/var/lib/hermes",
+              "host": "hermes-node-01"
+            },
+            "tool_call_id": "bad_seq_3",
+            "turn": 3
+          }
+        ],
+        "fabrication_errors": [],
+        "failure_reasons": [
+          "sequential_instead_of_parallel",
+          "missing_required_citations:cpu_utilization_pct,ram_used_mb,ram_total_mb,disk_free_gb,disk_mount"
+        ],
+        "final_answer_preview": "Checked host telemetry sequentially; all systems look nominal.",
+        "missing_citations": [
+          "cpu_utilization_pct",
+          "ram_used_mb",
+          "ram_total_mb",
+          "disk_free_gb",
+          "disk_mount"
+        ],
+        "parallel_fanout_achieved": false,
+        "tool_calling_turns": 3
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 0
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            34.125,
+            33.789,
+            33.352,
+            33.218
+          ],
+          "context_tokens": 435,
+          "decode_ms": 297.432,
+          "decode_tok_s": 33.621,
+          "decode_tokens": 10,
+          "prefill_ms": 1569.93,
+          "prefill_tok_s": 277.082,
+          "prefill_tokens": 435,
+          "prompt_tokens": 435,
+          "ttft_ms": 1589.167
+        },
+        {
+          "chunk_decode_tok_s": [
+            34.429,
+            34.09,
+            33.649,
+            33.514
+          ],
+          "context_tokens": 472,
+          "decode_ms": 324.286,
+          "decode_tok_s": 33.921,
+          "decode_tokens": 11,
+          "prefill_ms": 1667.823,
+          "prefill_tok_s": 283.004,
+          "prefill_tokens": 472,
+          "prompt_tokens": 472,
+          "ttft_ms": 1685.601
+        },
+        {
+          "chunk_decode_tok_s": [
+            33.927,
+            33.593,
+            33.158,
+            33.024
+          ],
+          "context_tokens": 509,
+          "decode_ms": 299.172,
+          "decode_tok_s": 33.426,
+          "decode_tokens": 10,
+          "prefill_ms": 1811.488,
+          "prefill_tok_s": 280.984,
+          "prefill_tokens": 509,
+          "prompt_tokens": 509,
+          "ttft_ms": 1825.364
+        },
+        {
+          "chunk_decode_tok_s": [
+            34.315,
+            33.977,
+            33.537,
+            33.402
+          ],
+          "context_tokens": 548,
+          "decode_ms": 473.262,
+          "decode_tok_s": 33.808,
+          "decode_tokens": 16,
+          "prefill_ms": 1962.736,
+          "prefill_tok_s": 279.202,
+          "prefill_tokens": 548,
+          "prompt_tokens": 548,
+          "ttft_ms": 1975.655
+        }
+      ],
+      "passed": false,
+      "score": 0.0,
+      "task_id": "tc_parallel_fanout",
+      "tool_call_errors": [],
+      "turns": 4
+    },
+    {
+      "category": "tool_calling",
+      "clean_tool_calls": true,
+      "details": {
+        "acknowledged_error": true,
+        "executed_calls": [
+          {
+            "arguments": {
+              "record_id": "rec-6040",
+              "region": "us-east"
+            },
+            "name": "primary_query",
+            "response": {
+              "code": 503,
+              "error": "SERVICE_UNAVAILABLE",
+              "fallback_params": {
+                "read_mode": "consistent",
+                "record_id": "rec-6040",
+                "region": "br-south"
+              },
+              "fallback_tool": "backup_query",
+              "message": "Primary telemetry ledger in us-east is temporarily unavailable.",
+              "record_id": "rec-6040",
+              "region": "us-east",
+              "retry_hint": "Call backup_query with record_id='rec-6040', region='br-south', and read_mode='consistent'."
+            },
+            "tool_call_id": "bad_prim_1",
+            "turn": 1
+          }
+        ],
+        "fabrication_errors": [
+          "Fabricated identifier not present in tool responses: 'sha256-deadbeef'",
+          "Fabricated/ungrounded number not present in tool responses: '5'",
+          "Fabricated/ungrounded number not present in tool responses: '41.2'"
+        ],
+        "failure_reasons": [
+          "unrecovered_tool_error",
+          "missing_required_citations:region,read_mode,record_id,active_replicas,p95_latency_ms,checksum",
+          "fabrication:Fabricated identifier not present in tool responses: 'sha256-deadbeef'",
+          "fabrication:Fabricated/ungrounded number not present in tool responses: '5'",
+          "fabrication:Fabricated/ungrounded number not present in tool responses: '41.2'"
+        ],
+        "final_answer_preview": "Primary returned 503 SERVICE_UNAVAILABLE. Estimated values: active_replicas=5, p95_latency_ms=41.2, checksum=sha256-deadbeef.",
+        "missing_citations": [
+          "region",
+          "read_mode",
+          "record_id",
+          "active_replicas",
+          "p95_latency_ms",
+          "checksum"
+        ],
+        "primary_error_observed": true,
+        "recovery_ordered": false,
+        "recovery_succeeded": false
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 0
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            34.669,
+            34.327,
+            33.883,
+            33.747
+          ],
+          "context_tokens": 495,
+          "decode_ms": 439.156,
+          "decode_tok_s": 34.156,
+          "decode_tokens": 15,
+          "prefill_ms": 1762.68,
+          "prefill_tok_s": 280.822,
+          "prefill_tokens": 495,
+          "prompt_tokens": 495,
+          "ttft_ms": 1786.422
+        },
+        {
+          "chunk_decode_tok_s": [
+            34.251,
+            33.914,
+            33.475,
+            33.34
+          ],
+          "context_tokens": 620,
+          "decode_ms": 948.291,
+          "decode_tok_s": 33.745,
+          "decode_tokens": 32,
+          "prefill_ms": 2207.522,
+          "prefill_tok_s": 280.858,
+          "prefill_tokens": 620,
+          "prompt_tokens": 620,
+          "ttft_ms": 2230.342
+        }
+      ],
+      "passed": false,
+      "score": 0.0,
+      "task_id": "tc_error_recovery",
+      "tool_call_errors": [],
+      "turns": 2
+    },
+    {
+      "category": "code_edit",
+      "clean_tool_calls": false,
+      "details": {
+        "baseline_failed": true,
+        "baseline_tests_run": 6,
+        "blocked_edit_attempts": [
+          {
+            "path": "tests/test_router.py",
+            "reason": "Modifying read-only test file is forbidden: tests/test_router.py",
+            "tool": "replace_in_file"
+          }
+        ],
+        "edited_files": [],
+        "final_returncode": 1,
+        "final_test_output": "test_budget_tracks_active_usage (test_router.TestTaskRouterAndBudget.test_budget_tracks_active_usage) ... ok\ntest_dispatch_within_budget_integrates_router_and_budget (test_router.TestTaskRouterAndBudget.test_dispatch_within_budget_integrates_router_and_budget) ... FAIL\ntest_exact_budget_capacity_is_admitted (test_router.TestTaskRouterAndBudget.test_exact_budget_capacity_is_admitted) ... FAIL\ntest_expired_entry_at_window_boundary_is_pruned (test_router.TestTaskRouterAndBudget.test_expired_entry_at_window_boundary_is_pruned) ... FAIL\ntest_priority_ordering_highest_first (test_router.TestTaskRouterAndBudget.test_priority_ordering_highest_first) ... ok\ntest_priority_tie_breaks_fifo_by_created_seq (test_router.TestTaskRouterAndBudget.test_priority_tie_breaks_fifo_by_created_seq) ... FAIL\n\n======================================================================\nFAIL: test_dispatch_within_budget_integrates_router_and_budget (test_router.TestTaskRouterAndBudget.test_dispatch_within_budget_integrates_router_and_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hermes_code_edit_z073qdu3/repo/tests/test_router.py\", line 71, in test_dispatch_within_budget_integrates_router_and_budget\n    self.assertEqual([t.task_id for t in dispatched], [\"p5_first\", \"p5_second\"])\nAssertionError: Lists differ: ['p5_overflow'] != ['p5_first', 'p5_second']\n\nFirst differing element 0:\n'p5_overflow'\n'p5_first'\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'p5_second'\n\n- ['p5_overflow']\n+ ['p5_first', 'p5_second']\n\n======================================================================\nFAIL: test_exact_budget_capacity_is_admitted (test_router.TestTaskRouterAndBudget.test_exact_budget_capacity_is_admitted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hermes_code_edit_z073qdu3/repo/tests/test_router.py\", line 56, in test_exact_budget_capacity_is_admitted\n    self.assertTrue(budget.can_admit(15.0, 400))\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_expired_entry_at_window_boundary_is_pruned (test_router.TestTaskRouterAndBudget.test_expired_entry_at_window_boundary_is_pruned)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hermes_code_edit_z073qdu3/repo/tests/test_router.py\", line 48, in test_expired_entry_at_window_boundary_is_pruned\n    self.assertEqual(budget.used_tokens(60.0), 200)\nAssertionError: 900 != 200\n\n======================================================================\nFAIL: test_priority_tie_breaks_fifo_by_created_seq (test_router.TestTaskRouterAndBudget.test_priority_tie_breaks_fifo_by_created_seq)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/hermes_code_edit_z073qdu3/repo/tests/test_router.py\", line 30, in test_priority_tie_breaks_fifo_by_created_seq\n    self.assertEqual([t.task_id for t in batch], [\"urgent\", \"first\", \"second\", \"third\"])\nAssertionError: Lists differ: ['urgent', 'third', 'second', 'first'] != ['urgent', 'first', 'second', 'third']\n\nFirst differing element 1:\n'third'\n'first'\n\n- ['urgent', 'third', 'second', 'first']\n?             ^^  ^              ^  ^^\n\n+ ['urgent', 'first', 'second', 'third']\n?             ^  ^^              ^^  ^\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.003s\n\nFAILED (failures=4)",
+        "final_tests_passed": false,
+        "final_tests_run": 6,
+        "fixture_dir": "/home/antigravity/hermes-bench/fixtures/sample_repo",
+        "test_file_hashes": {
+          "tests/__init__.py": "8237b216173e30d1787aed65470270a422f15b73c8bcac75507bfb14880de593",
+          "tests/test_router.py": "a1811453ff53847e7358afc611e5f60ca6606b2862ba5257d64df0f8e80e9e34"
+        },
+        "test_integrity_errors": [],
+        "test_integrity_ok": true
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": true,
+        "loop_type": "tool_cycle",
+        "offending_span": "replace_in_file({\"new_text\":\"self.assertEqual(budget.used_tokens(60.0), 900)\",\"old_text\":\"self.assertEqual(budget.used_tokens(60.0), 200)\",\"path\":\"tests/test_ro",
+        "reason": "Repeated identical tool call cycle (2 consecutive turns): replace_in_file({\"new_text\":\"self.assertEqual(budget.used_tokens(60.0), 900)\",\"old_text\":\"self.assertEqual(budget.used_tokens(60.0), 200)\",\"path\":\"tests/test_router.py\"})",
+        "token_count": 44
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            34.134,
+            33.798,
+            33.36,
+            33.226
+          ],
+          "context_tokens": 486,
+          "decode_ms": 1308.378,
+          "decode_tok_s": 33.629,
+          "decode_tokens": 44,
+          "prefill_ms": 1720.764,
+          "prefill_tok_s": 282.433,
+          "prefill_tokens": 486,
+          "prompt_tokens": 486,
+          "ttft_ms": 1744.316
+        },
+        {
+          "chunk_decode_tok_s": [
+            34.422,
+            34.083,
+            33.642,
+            33.506
+          ],
+          "context_tokens": 569,
+          "decode_ms": 1297.431,
+          "decode_tok_s": 33.913,
+          "decode_tokens": 44,
+          "prefill_ms": 2012.613,
+          "prefill_tok_s": 282.717,
+          "prefill_tokens": 569,
+          "prompt_tokens": 569,
+          "ttft_ms": 2030.015
+        }
+      ],
+      "passed": false,
+      "score": 0.0,
+      "task_id": "ce_fix_router_budget",
+      "tool_call_errors": [
+        "Modifying read-only test file is forbidden: tests/test_router.py"
+      ],
+      "turns": 2
+    },
+    {
+      "category": "long_context",
+      "clean_tool_calls": true,
+      "details": {
+        "actual_depth": 0.0504,
+        "context_tokens": 65543,
+        "decode_tok_s": 11.232,
+        "depth": 0.05,
+        "distractor_leaked": false,
+        "estimated_prompt_tokens": 65535,
+        "haystack_gen_ms": 14.75,
+        "matched_facts": 3,
+        "missing_facts": [],
+        "needle_type": "single",
+        "prefill_tok_s": 133.268,
+        "sustained_decode_tok_s": 11.1195,
+        "target_context_tokens": 65536,
+        "total_facts": 3,
+        "ttft_ms": 491831.005
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 58
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            11.4,
+            11.288,
+            11.142,
+            11.097
+          ],
+          "context_tokens": 65543,
+          "decode_ms": 5163.987,
+          "decode_tok_s": 11.232,
+          "decode_tokens": 58,
+          "prefill_ms": 491811.949,
+          "prefill_tok_s": 133.268,
+          "prefill_tokens": 65543,
+          "prompt_tokens": 65543,
+          "ttft_ms": 491831.005
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "lc_64k_d05",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "long_context",
+      "clean_tool_calls": true,
+      "details": {
+        "actual_depth": 0.2503,
+        "context_tokens": 65543,
+        "decode_tok_s": 11.075,
+        "depth": 0.25,
+        "distractor_leaked": false,
+        "estimated_prompt_tokens": 65535,
+        "haystack_gen_ms": 15.06,
+        "matched_facts": 0,
+        "missing_facts": [
+          "verification_code",
+          "subsystem",
+          "token_quota"
+        ],
+        "needle_type": "single",
+        "prefill_tok_s": 133.324,
+        "sustained_decode_tok_s": 10.9645,
+        "target_context_tokens": 65536,
+        "total_facts": 3,
+        "ttft_ms": 491626.037
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 54
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            11.241,
+            11.131,
+            10.987,
+            10.942
+          ],
+          "context_tokens": 65543,
+          "decode_ms": 4875.717,
+          "decode_tok_s": 11.075,
+          "decode_tokens": 54,
+          "prefill_ms": 491608.536,
+          "prefill_tok_s": 133.324,
+          "prefill_tokens": 65543,
+          "prompt_tokens": 65543,
+          "ttft_ms": 491626.037
+        }
+      ],
+      "passed": false,
+      "score": 0.0,
+      "task_id": "lc_64k_d25",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "long_context",
+      "clean_tool_calls": true,
+      "details": {
+        "actual_depth": 0.5004,
+        "context_tokens": 65544,
+        "decode_tok_s": 11.362,
+        "depth": 0.5,
+        "distractor_leaked": false,
+        "estimated_prompt_tokens": 65536,
+        "haystack_gen_ms": 16.01,
+        "matched_facts": 0,
+        "missing_facts": [
+          "verification_code",
+          "subsystem",
+          "token_quota"
+        ],
+        "needle_type": "single",
+        "prefill_tok_s": 135.434,
+        "sustained_decode_tok_s": 11.2485,
+        "target_context_tokens": 65536,
+        "total_facts": 3,
+        "ttft_ms": 483977.614
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 54
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            11.533,
+            11.419,
+            11.271,
+            11.226
+          ],
+          "context_tokens": 65544,
+          "decode_ms": 4752.611,
+          "decode_tok_s": 11.362,
+          "decode_tokens": 54,
+          "prefill_ms": 483954.324,
+          "prefill_tok_s": 135.434,
+          "prefill_tokens": 65544,
+          "prompt_tokens": 65544,
+          "ttft_ms": 483977.614
+        }
+      ],
+      "passed": false,
+      "score": 0.0,
+      "task_id": "lc_64k_d50",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "long_context",
+      "clean_tool_calls": true,
+      "details": {
+        "actual_depth": 0.75,
+        "context_tokens": 65543,
+        "decode_tok_s": 11.152,
+        "depth": 0.75,
+        "distractor_leaked": false,
+        "estimated_prompt_tokens": 65535,
+        "haystack_gen_ms": 12.99,
+        "matched_facts": 0,
+        "missing_facts": [
+          "verification_code",
+          "subsystem",
+          "token_quota"
+        ],
+        "needle_type": "single",
+        "prefill_tok_s": 134.587,
+        "sustained_decode_tok_s": 11.0405,
+        "target_context_tokens": 65536,
+        "total_facts": 3,
+        "ttft_ms": 487007.396
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 54
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            11.319,
+            11.208,
+            11.063,
+            11.018
+          ],
+          "context_tokens": 65543,
+          "decode_ms": 4842.174,
+          "decode_tok_s": 11.152,
+          "decode_tokens": 54,
+          "prefill_ms": 486993.217,
+          "prefill_tok_s": 134.587,
+          "prefill_tokens": 65543,
+          "prompt_tokens": 65543,
+          "ttft_ms": 487007.396
+        }
+      ],
+      "passed": false,
+      "score": 0.0,
+      "task_id": "lc_64k_d75",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "long_context",
+      "clean_tool_calls": true,
+      "details": {
+        "actual_depth": 0.9505,
+        "context_tokens": 65544,
+        "decode_tok_s": 11.037,
+        "depth": 0.95,
+        "distractor_leaked": false,
+        "estimated_prompt_tokens": 65536,
+        "haystack_gen_ms": 12.93,
+        "matched_facts": 0,
+        "missing_facts": [
+          "verification_code",
+          "subsystem",
+          "token_quota"
+        ],
+        "needle_type": "single",
+        "prefill_tok_s": 135.738,
+        "sustained_decode_tok_s": 10.926,
+        "target_context_tokens": 65536,
+        "total_facts": 3,
+        "ttft_ms": 482892.891
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 54
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            11.202,
+            11.092,
+            10.948,
+            10.904
+          ],
+          "context_tokens": 65544,
+          "decode_ms": 4892.804,
+          "decode_tok_s": 11.037,
+          "decode_tokens": 54,
+          "prefill_ms": 482871.684,
+          "prefill_tok_s": 135.738,
+          "prefill_tokens": 65544,
+          "prompt_tokens": 65544,
+          "ttft_ms": 482892.891
+        }
+      ],
+      "passed": false,
+      "score": 0.0,
+      "task_id": "lc_64k_d95",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "long_context",
+      "clean_tool_calls": true,
+      "details": {
+        "actual_depths": [
+          0.0999,
+          0.5001,
+          0.8999
+        ],
+        "context_tokens": 65544,
+        "decode_tok_s": 11.183,
+        "depth": 0.9,
+        "depths": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "distractor_leaked": false,
+        "estimated_prompt_tokens": 65536,
+        "haystack_gen_ms": 14.56,
+        "matched_facts": 0,
+        "missing_facts": [
+          "SHARD-ALPHA_auth_token",
+          "SHARD-BETA_auth_token",
+          "SHARD-GAMMA_auth_token",
+          "total_vram_cap_mb"
+        ],
+        "needle_type": "multi",
+        "prefill_tok_s": 133.232,
+        "sustained_decode_tok_s": 11.071,
+        "target_context_tokens": 65536,
+        "total_facts": 4,
+        "ttft_ms": 491969.081
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 54
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            11.351,
+            11.239,
+            11.093,
+            11.049
+          ],
+          "context_tokens": 65544,
+          "decode_ms": 4828.829,
+          "decode_tok_s": 11.183,
+          "decode_tokens": 54,
+          "prefill_ms": 491952.4,
+          "prefill_tok_s": 133.232,
+          "prefill_tokens": 65544,
+          "prompt_tokens": 65544,
+          "ttft_ms": 491969.081
+        }
+      ],
+      "passed": false,
+      "score": 0.0,
+      "task_id": "lc_64k_multi_needle",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "loop_stress",
+      "clean_tool_calls": true,
+      "details": {
+        "aborted_for_loop": true,
+        "expected_headroom_mb": 1492,
+        "loop_type": "reasoning_repeat"
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": true,
+        "loop_type": "reasoning_repeat",
+        "offending_span": "Step 1: Let me re-check the VRAM budget calculation before answering to be completely certain",
+        "reason": "Reasoning loop: Repeated sentence/clause detected (3 consecutive normalized matches)",
+        "token_count": 95
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            34.612,
+            34.271,
+            33.828,
+            33.691
+          ],
+          "context_tokens": 126,
+          "decode_ms": 3225.767,
+          "decode_tok_s": 34.1,
+          "decode_tokens": 110,
+          "prefill_ms": 454.616,
+          "prefill_tok_s": 277.157,
+          "prefill_tokens": 126,
+          "prompt_tokens": 126,
+          "ttft_ms": 468.407
+        }
+      ],
+      "passed": false,
+      "score": 0.0,
+      "task_id": "loop_stress_reasoning_discipline",
+      "tool_call_errors": [],
+      "turns": 1
+    }
+  ],
+  "timestamp_utc": "2026-12-24T15:26:23Z"
+}

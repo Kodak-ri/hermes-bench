@@ -1,0 +1,949 @@
+{
+  "baseline_profile_id": "qwen3.6-baseline",
+  "baseline_run_id": "qwen3.6-baseline_good_mock_s42",
+  "deltas": [
+    {
+      "is_baseline": true,
+      "metrics": {
+        "code_edit_pass_rate": 0.0,
+        "long_context_recall": 0.0,
+        "loop_incidents": 0.0,
+        "peak_ram_mb": 0.0,
+        "peak_vram_mb": 0.0,
+        "prefill_tok_s_64k": 0.0,
+        "sustained_decode_tok_s_64k": 0.0,
+        "tool_calling_pass_rate": 0.0,
+        "ttft_ms_64k": 0.0
+      },
+      "profile_id": "qwen3.6-baseline",
+      "run_id": "qwen3.6-baseline_good_mock_s42"
+    },
+    {
+      "is_baseline": false,
+      "metrics": {
+        "code_edit_pass_rate": -1.0,
+        "long_context_recall": -0.8333,
+        "loop_incidents": 2.0,
+        "peak_ram_mb": 3989.89,
+        "peak_vram_mb": 1724.36,
+        "prefill_tok_s_64k": -109.4,
+        "sustained_decode_tok_s_64k": -8.192,
+        "tool_calling_pass_rate": -1.0,
+        "ttft_ms_64k": 219191.25
+      },
+      "profile_id": "pack-of-pups",
+      "run_id": "pack-of-pups_bad_mock_s42"
+    },
+    {
+      "is_baseline": false,
+      "metrics": {
+        "code_edit_pass_rate": -1.0,
+        "long_context_recall": -0.8333,
+        "loop_incidents": 2.0,
+        "peak_ram_mb": 3989.89,
+        "peak_vram_mb": 1724.36,
+        "prefill_tok_s_64k": -109.4,
+        "sustained_decode_tok_s_64k": -8.192,
+        "tool_calling_pass_rate": -1.0,
+        "ttft_ms_64k": 219191.25
+      },
+      "profile_id": "puli",
+      "run_id": "puli_bad_mock_s42"
+    }
+  ],
+  "failed_runs": 2,
+  "failure_reasons": [
+    {
+      "gate": "clean_tool_calls",
+      "profile_id": "pack-of-pups",
+      "reason": "Tool calling gate failed: failed tool_calling tasks=['tc_multiturn_chain', 'tc_parallel_fanout', 'tc_error_recovery']; clean_tool_calls=False on ['tc_multiturn_chain', 'ce_fix_router_budget']; 4 tool_call_error(s): [\"tc_multiturn_chain: [turn 1] Tool call 'list_services' has parse_error: Expecting ',' delimiter: malformed tool JSON\", \"tc_multiturn_chain: [turn 1] Tool call 'list_services' raw_arguments invalid JSON: Expecting ',' delimiter\", \"tc_multiturn_chain: [turn 1] Tool 'list_services' missing required parameter: 'environment'\"]",
+      "run_id": "pack-of-pups_bad_mock_s42"
+    },
+    {
+      "gate": "clean_tool_calls",
+      "profile_id": "puli",
+      "reason": "Tool calling gate failed: failed tool_calling tasks=['tc_multiturn_chain', 'tc_parallel_fanout', 'tc_error_recovery']; clean_tool_calls=False on ['tc_multiturn_chain', 'ce_fix_router_budget']; 4 tool_call_error(s): [\"tc_multiturn_chain: [turn 1] Tool call 'list_services' has parse_error: Expecting ',' delimiter: malformed tool JSON\", \"tc_multiturn_chain: [turn 1] Tool call 'list_services' raw_arguments invalid JSON: Expecting ',' delimiter\", \"tc_multiturn_chain: [turn 1] Tool 'list_services' missing required parameter: 'environment'\"]",
+      "run_id": "puli_bad_mock_s42"
+    },
+    {
+      "gate": "no_reasoning_loop",
+      "profile_id": "pack-of-pups",
+      "reason": "Detected 2 loop/limit incident(s): ['ce_fix_router_budget(loop_detected(tool_cycle))', 'loop_stress_reasoning_discipline(loop_detected(reasoning_repeat))']",
+      "run_id": "pack-of-pups_bad_mock_s42"
+    },
+    {
+      "gate": "no_reasoning_loop",
+      "profile_id": "puli",
+      "reason": "Detected 2 loop/limit incident(s): ['ce_fix_router_budget(loop_detected(tool_cycle))', 'loop_stress_reasoning_discipline(loop_detected(reasoning_repeat))']",
+      "run_id": "puli_bad_mock_s42"
+    },
+    {
+      "gate": "sustained_decode_64k",
+      "profile_id": "pack-of-pups",
+      "reason": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
+      "run_id": "pack-of-pups_bad_mock_s42"
+    },
+    {
+      "gate": "sustained_decode_64k",
+      "profile_id": "puli",
+      "reason": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
+      "run_id": "puli_bad_mock_s42"
+    },
+    {
+      "gate": "code_edit_tests",
+      "profile_id": "pack-of-pups",
+      "reason": "Code edit gate failed: pass rate 0.00% (0/1) vs required >= 100.00%",
+      "run_id": "pack-of-pups_bad_mock_s42"
+    },
+    {
+      "gate": "code_edit_tests",
+      "profile_id": "puli",
+      "reason": "Code edit gate failed: pass rate 0.00% (0/1) vs required >= 100.00%",
+      "run_id": "puli_bad_mock_s42"
+    },
+    {
+      "gate": "long_context_recall",
+      "profile_id": "pack-of-pups",
+      "reason": "Long-context recall gate failed: mean recall 16.67% vs required >= 90.00%; deep-depth blackout(s) detected: ['lc_64k_d50@depth=0.50', 'lc_64k_d75@depth=0.75', 'lc_64k_d95@depth=0.95', 'lc_64k_multi_needle@depth=0.90']",
+      "run_id": "pack-of-pups_bad_mock_s42"
+    },
+    {
+      "gate": "long_context_recall",
+      "profile_id": "puli",
+      "reason": "Long-context recall gate failed: mean recall 16.67% vs required >= 90.00%; deep-depth blackout(s) detected: ['lc_64k_d50@depth=0.50', 'lc_64k_d75@depth=0.75', 'lc_64k_d95@depth=0.95', 'lc_64k_multi_needle@depth=0.90']",
+      "run_id": "puli_bad_mock_s42"
+    },
+    {
+      "gate": "hardware_budget",
+      "profile_id": "pack-of-pups",
+      "reason": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+      "run_id": "pack-of-pups_bad_mock_s42"
+    },
+    {
+      "gate": "hardware_budget",
+      "profile_id": "puli",
+      "reason": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+      "run_id": "puli_bad_mock_s42"
+    }
+  ],
+  "gate_matrix": {
+    "clean_tool_calls": [
+      {
+        "message": "All 3/3 tool_calling tasks passed with 0 tool call errors across 11 tasks.",
+        "observed": {
+          "dirty_tasks": 0,
+          "tool_call_errors": 0,
+          "tool_calling_passed": 3,
+          "tool_calling_total": 3
+        },
+        "passed": true,
+        "run_id": "qwen3.6-baseline_good_mock_s42",
+        "threshold": ">=1 tool_calling task, 100% passed, 0 errors, clean_tool_calls=True"
+      },
+      {
+        "message": "Tool calling gate failed: failed tool_calling tasks=['tc_multiturn_chain', 'tc_parallel_fanout', 'tc_error_recovery']; clean_tool_calls=False on ['tc_multiturn_chain', 'ce_fix_router_budget']; 4 tool_call_error(s): [\"tc_multiturn_chain: [turn 1] Tool call 'list_services' has parse_error: Expecting ',' delimiter: malformed tool JSON\", \"tc_multiturn_chain: [turn 1] Tool call 'list_services' raw_arguments invalid JSON: Expecting ',' delimiter\", \"tc_multiturn_chain: [turn 1] Tool 'list_services' missing required parameter: 'environment'\"]",
+        "observed": {
+          "dirty_tasks": 2,
+          "tool_call_errors": 4,
+          "tool_calling_passed": 0,
+          "tool_calling_total": 3
+        },
+        "passed": false,
+        "run_id": "pack-of-pups_bad_mock_s42",
+        "threshold": ">=1 tool_calling task, 100% passed, 0 errors, clean_tool_calls=True"
+      },
+      {
+        "message": "Tool calling gate failed: failed tool_calling tasks=['tc_multiturn_chain', 'tc_parallel_fanout', 'tc_error_recovery']; clean_tool_calls=False on ['tc_multiturn_chain', 'ce_fix_router_budget']; 4 tool_call_error(s): [\"tc_multiturn_chain: [turn 1] Tool call 'list_services' has parse_error: Expecting ',' delimiter: malformed tool JSON\", \"tc_multiturn_chain: [turn 1] Tool call 'list_services' raw_arguments invalid JSON: Expecting ',' delimiter\", \"tc_multiturn_chain: [turn 1] Tool 'list_services' missing required parameter: 'environment'\"]",
+        "observed": {
+          "dirty_tasks": 2,
+          "tool_call_errors": 4,
+          "tool_calling_passed": 0,
+          "tool_calling_total": 3
+        },
+        "passed": false,
+        "run_id": "puli_bad_mock_s42",
+        "threshold": ">=1 tool_calling task, 100% passed, 0 errors, clean_tool_calls=True"
+      }
+    ],
+    "code_edit_tests": [
+      {
+        "message": "Code edit pass rate 100.00% (1/1) >= 100.00% with test integrity verified.",
+        "observed": 1.0,
+        "passed": true,
+        "run_id": "qwen3.6-baseline_good_mock_s42",
+        "threshold": 1.0
+      },
+      {
+        "message": "Code edit gate failed: pass rate 0.00% (0/1) vs required >= 100.00%",
+        "observed": 0.0,
+        "passed": false,
+        "run_id": "pack-of-pups_bad_mock_s42",
+        "threshold": 1.0
+      },
+      {
+        "message": "Code edit gate failed: pass rate 0.00% (0/1) vs required >= 100.00%",
+        "observed": 0.0,
+        "passed": false,
+        "run_id": "puli_bad_mock_s42",
+        "threshold": 1.0
+      }
+    ],
+    "hardware_budget": [
+      {
+        "message": "Hardware within budget (12 samples, source=mock:rtx3060ti_in_budget): peak VRAM 6918.7/8192.0 MB, peak RAM 11201.0/16384.0 MB.",
+        "observed": {
+          "peak_ram_mb": 11200.96,
+          "peak_vram_mb": 6918.69,
+          "samples_count": 12
+        },
+        "passed": true,
+        "run_id": "qwen3.6-baseline_good_mock_s42",
+        "threshold": {
+          "min_samples": 1,
+          "target_ram_mb": 16384.0,
+          "target_vram_mb": 8192.0
+        }
+      },
+      {
+        "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+        "observed": {
+          "peak_ram_mb": 15190.85,
+          "peak_vram_mb": 8643.05,
+          "samples_count": 12
+        },
+        "passed": false,
+        "run_id": "pack-of-pups_bad_mock_s42",
+        "threshold": {
+          "min_samples": 1,
+          "target_ram_mb": 16384.0,
+          "target_vram_mb": 8192.0
+        }
+      },
+      {
+        "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+        "observed": {
+          "peak_ram_mb": 15190.85,
+          "peak_vram_mb": 8643.05,
+          "samples_count": 12
+        },
+        "passed": false,
+        "run_id": "puli_bad_mock_s42",
+        "threshold": {
+          "min_samples": 1,
+          "target_ram_mb": 16384.0,
+          "target_vram_mb": 8192.0
+        }
+      }
+    ],
+    "long_context_recall": [
+      {
+        "message": "Long-context recall 100.00% across 6 task(s) >= 90.00% with no deep-depth blackouts.",
+        "observed": 1.0,
+        "passed": true,
+        "run_id": "qwen3.6-baseline_good_mock_s42",
+        "threshold": 0.9
+      },
+      {
+        "message": "Long-context recall gate failed: mean recall 16.67% vs required >= 90.00%; deep-depth blackout(s) detected: ['lc_64k_d50@depth=0.50', 'lc_64k_d75@depth=0.75', 'lc_64k_d95@depth=0.95', 'lc_64k_multi_needle@depth=0.90']",
+        "observed": 0.1667,
+        "passed": false,
+        "run_id": "pack-of-pups_bad_mock_s42",
+        "threshold": 0.9
+      },
+      {
+        "message": "Long-context recall gate failed: mean recall 16.67% vs required >= 90.00%; deep-depth blackout(s) detected: ['lc_64k_d50@depth=0.50', 'lc_64k_d75@depth=0.75', 'lc_64k_d95@depth=0.95', 'lc_64k_multi_needle@depth=0.90']",
+        "observed": 0.1667,
+        "passed": false,
+        "run_id": "puli_bad_mock_s42",
+        "threshold": 0.9
+      }
+    ],
+    "no_reasoning_loop": [
+      {
+        "message": "0 loop or token-limit incidents across 11 tasks.",
+        "observed": 0,
+        "passed": true,
+        "run_id": "qwen3.6-baseline_good_mock_s42",
+        "threshold": 0
+      },
+      {
+        "message": "Detected 2 loop/limit incident(s): ['ce_fix_router_budget(loop_detected(tool_cycle))', 'loop_stress_reasoning_discipline(loop_detected(reasoning_repeat))']",
+        "observed": 2,
+        "passed": false,
+        "run_id": "pack-of-pups_bad_mock_s42",
+        "threshold": 0
+      },
+      {
+        "message": "Detected 2 loop/limit incident(s): ['ce_fix_router_budget(loop_detected(tool_cycle))', 'loop_stress_reasoning_discipline(loop_detected(reasoning_repeat))']",
+        "observed": 2,
+        "passed": false,
+        "run_id": "puli_bad_mock_s42",
+        "threshold": 0
+      }
+    ],
+    "sustained_decode_64k": [
+      {
+        "message": "Sustained decode at >=64K (62259+ eff ctx, >=16 tok): 19.25 tok/s (mean=19.26, median=19.25, min=19.02, n=6) > 15.00 tok/s.",
+        "observed": 19.248,
+        "passed": true,
+        "run_id": "qwen3.6-baseline_good_mock_s42",
+        "threshold": "> 15.00 tok/s"
+      },
+      {
+        "message": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
+        "observed": 11.056,
+        "passed": false,
+        "run_id": "pack-of-pups_bad_mock_s42",
+        "threshold": "> 15.00 tok/s"
+      },
+      {
+        "message": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
+        "observed": 11.056,
+        "passed": false,
+        "run_id": "puli_bad_mock_s42",
+        "threshold": "> 15.00 tok/s"
+      }
+    ]
+  },
+  "gate_names": [
+    "clean_tool_calls",
+    "no_reasoning_loop",
+    "sustained_decode_64k",
+    "code_edit_tests",
+    "long_context_recall",
+    "hardware_budget"
+  ],
+  "passed_runs": 1,
+  "reproducibility": [
+    {
+      "backend_name": "good_mock",
+      "git_branch": "feat/hermes-local-benchmark",
+      "git_commit": "7a5ec52",
+      "hardware_samples": 12,
+      "hardware_source": "mock:rtx3060ti_in_budget",
+      "run_id": "qwen3.6-baseline_good_mock_s42",
+      "seed": 42,
+      "target_context_tokens": 65536,
+      "timestamp_utc": "2026-12-24T15:26:22Z"
+    },
+    {
+      "backend_name": "bad_mock",
+      "git_branch": "feat/hermes-local-benchmark",
+      "git_commit": "7a5ec52",
+      "hardware_samples": 12,
+      "hardware_source": "mock:rtx3060ti_vram_spillover",
+      "run_id": "pack-of-pups_bad_mock_s42",
+      "seed": 42,
+      "target_context_tokens": 65536,
+      "timestamp_utc": "2026-12-24T15:26:23Z"
+    },
+    {
+      "backend_name": "bad_mock",
+      "git_branch": "feat/hermes-local-benchmark",
+      "git_commit": "7a5ec52",
+      "hardware_samples": 12,
+      "hardware_source": "mock:rtx3060ti_vram_spillover",
+      "run_id": "puli_bad_mock_s42",
+      "seed": 42,
+      "target_context_tokens": 65536,
+      "timestamp_utc": "2026-12-24T15:26:24Z"
+    }
+  ],
+  "runs": [
+    {
+      "backend_name": "good_mock",
+      "gates": {
+        "clean_tool_calls": {
+          "message": "All 3/3 tool_calling tasks passed with 0 tool call errors across 11 tasks.",
+          "observed": {
+            "dirty_tasks": 0,
+            "tool_call_errors": 0,
+            "tool_calling_passed": 3,
+            "tool_calling_total": 3
+          },
+          "passed": true,
+          "threshold": ">=1 tool_calling task, 100% passed, 0 errors, clean_tool_calls=True"
+        },
+        "code_edit_tests": {
+          "message": "Code edit pass rate 100.00% (1/1) >= 100.00% with test integrity verified.",
+          "observed": 1.0,
+          "passed": true,
+          "threshold": 1.0
+        },
+        "hardware_budget": {
+          "message": "Hardware within budget (12 samples, source=mock:rtx3060ti_in_budget): peak VRAM 6918.7/8192.0 MB, peak RAM 11201.0/16384.0 MB.",
+          "observed": {
+            "peak_ram_mb": 11200.96,
+            "peak_vram_mb": 6918.69,
+            "samples_count": 12
+          },
+          "passed": true,
+          "threshold": {
+            "min_samples": 1,
+            "target_ram_mb": 16384.0,
+            "target_vram_mb": 8192.0
+          }
+        },
+        "long_context_recall": {
+          "message": "Long-context recall 100.00% across 6 task(s) >= 90.00% with no deep-depth blackouts.",
+          "observed": 1.0,
+          "passed": true,
+          "threshold": 0.9
+        },
+        "no_reasoning_loop": {
+          "message": "0 loop or token-limit incidents across 11 tasks.",
+          "observed": 0,
+          "passed": true,
+          "threshold": 0
+        },
+        "sustained_decode_64k": {
+          "message": "Sustained decode at >=64K (62259+ eff ctx, >=16 tok): 19.25 tok/s (mean=19.26, median=19.25, min=19.02, n=6) > 15.00 tok/s.",
+          "observed": 19.248,
+          "passed": true,
+          "threshold": "> 15.00 tok/s"
+        }
+      },
+      "is_baseline": true,
+      "overall_passed": true,
+      "profile_id": "qwen3.6-baseline",
+      "profile_name": "Qwen3.6 baseline",
+      "profile_status": "baseline",
+      "quantization": "Q4_K_M",
+      "reproducibility": {
+        "backend_name": "good_mock",
+        "git_branch": "feat/hermes-local-benchmark",
+        "git_commit": "7a5ec52",
+        "hardware_samples": 12,
+        "hardware_source": "mock:rtx3060ti_in_budget",
+        "run_id": "qwen3.6-baseline_good_mock_s42",
+        "seed": 42,
+        "target_context_tokens": 65536,
+        "timestamp_utc": "2026-12-24T15:26:22Z"
+      },
+      "run_id": "qwen3.6-baseline_good_mock_s42",
+      "summary_metrics": {
+        "avg_decode_tok_s": 35.657,
+        "avg_prefill_tok_s": 327.875,
+        "avg_ram_mb": 9017.82,
+        "avg_vram_mb": 5796.74,
+        "code_edit_pass_rate": 1.0,
+        "gates_passed": 6,
+        "gates_total": 6,
+        "long_context_recall": 1.0,
+        "loop_incidents": 0,
+        "min_sustained_decode_tok_s_64k": 19.023,
+        "observation_mode": false,
+        "overall_task_pass_rate": 1.0,
+        "passed_tasks": 11,
+        "peak_ram_mb": 11200.96,
+        "peak_vram_mb": 6918.69,
+        "prefill_tok_s_64k": 243.664,
+        "profile_status": "baseline",
+        "qualifying_64k_metrics_count": 6,
+        "sustained_decode_tok_s_64k": 19.248,
+        "tool_call_error_count": 0,
+        "tool_calling_pass_rate": 1.0,
+        "total_tasks": 11,
+        "ttft_ms_64k": 269026.09
+      },
+      "verdict": "PASS"
+    },
+    {
+      "backend_name": "bad_mock",
+      "gates": {
+        "clean_tool_calls": {
+          "message": "Tool calling gate failed: failed tool_calling tasks=['tc_multiturn_chain', 'tc_parallel_fanout', 'tc_error_recovery']; clean_tool_calls=False on ['tc_multiturn_chain', 'ce_fix_router_budget']; 4 tool_call_error(s): [\"tc_multiturn_chain: [turn 1] Tool call 'list_services' has parse_error: Expecting ',' delimiter: malformed tool JSON\", \"tc_multiturn_chain: [turn 1] Tool call 'list_services' raw_arguments invalid JSON: Expecting ',' delimiter\", \"tc_multiturn_chain: [turn 1] Tool 'list_services' missing required parameter: 'environment'\"]",
+          "observed": {
+            "dirty_tasks": 2,
+            "tool_call_errors": 4,
+            "tool_calling_passed": 0,
+            "tool_calling_total": 3
+          },
+          "passed": false,
+          "threshold": ">=1 tool_calling task, 100% passed, 0 errors, clean_tool_calls=True"
+        },
+        "code_edit_tests": {
+          "message": "Code edit gate failed: pass rate 0.00% (0/1) vs required >= 100.00%",
+          "observed": 0.0,
+          "passed": false,
+          "threshold": 1.0
+        },
+        "hardware_budget": {
+          "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+          "observed": {
+            "peak_ram_mb": 15190.85,
+            "peak_vram_mb": 8643.05,
+            "samples_count": 12
+          },
+          "passed": false,
+          "threshold": {
+            "min_samples": 1,
+            "target_ram_mb": 16384.0,
+            "target_vram_mb": 8192.0
+          }
+        },
+        "long_context_recall": {
+          "message": "Long-context recall gate failed: mean recall 16.67% vs required >= 90.00%; deep-depth blackout(s) detected: ['lc_64k_d50@depth=0.50', 'lc_64k_d75@depth=0.75', 'lc_64k_d95@depth=0.95', 'lc_64k_multi_needle@depth=0.90']",
+          "observed": 0.1667,
+          "passed": false,
+          "threshold": 0.9
+        },
+        "no_reasoning_loop": {
+          "message": "Detected 2 loop/limit incident(s): ['ce_fix_router_budget(loop_detected(tool_cycle))', 'loop_stress_reasoning_discipline(loop_detected(reasoning_repeat))']",
+          "observed": 2,
+          "passed": false,
+          "threshold": 0
+        },
+        "sustained_decode_64k": {
+          "message": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
+          "observed": 11.056,
+          "passed": false,
+          "threshold": "> 15.00 tok/s"
+        }
+      },
+      "is_baseline": false,
+      "overall_passed": false,
+      "profile_id": "pack-of-pups",
+      "profile_name": "Pack of Pups",
+      "profile_status": "candidate",
+      "quantization": "Q4_K_M",
+      "reproducibility": {
+        "backend_name": "bad_mock",
+        "git_branch": "feat/hermes-local-benchmark",
+        "git_commit": "7a5ec52",
+        "hardware_samples": 12,
+        "hardware_source": "mock:rtx3060ti_vram_spillover",
+        "run_id": "pack-of-pups_bad_mock_s42",
+        "seed": 42,
+        "target_context_tokens": 65536,
+        "timestamp_utc": "2026-12-24T15:26:23Z"
+      },
+      "run_id": "pack-of-pups_bad_mock_s42",
+      "summary_metrics": {
+        "avg_decode_tok_s": 25.314,
+        "avg_prefill_tok_s": 225.303,
+        "avg_ram_mb": 12696.63,
+        "avg_vram_mb": 7251.27,
+        "code_edit_pass_rate": 0.0,
+        "gates_passed": 0,
+        "gates_total": 6,
+        "long_context_recall": 0.1667,
+        "loop_incidents": 2,
+        "min_sustained_decode_tok_s_64k": 10.926,
+        "observation_mode": false,
+        "overall_task_pass_rate": 0.0909,
+        "passed_tasks": 1,
+        "peak_ram_mb": 15190.85,
+        "peak_vram_mb": 8643.05,
+        "prefill_tok_s_64k": 134.264,
+        "profile_status": "candidate",
+        "qualifying_64k_metrics_count": 6,
+        "sustained_decode_tok_s_64k": 11.056,
+        "tool_call_error_count": 4,
+        "tool_calling_pass_rate": 0.0,
+        "total_tasks": 11,
+        "ttft_ms_64k": 488217.34
+      },
+      "verdict": "FAIL"
+    },
+    {
+      "backend_name": "bad_mock",
+      "gates": {
+        "clean_tool_calls": {
+          "message": "Tool calling gate failed: failed tool_calling tasks=['tc_multiturn_chain', 'tc_parallel_fanout', 'tc_error_recovery']; clean_tool_calls=False on ['tc_multiturn_chain', 'ce_fix_router_budget']; 4 tool_call_error(s): [\"tc_multiturn_chain: [turn 1] Tool call 'list_services' has parse_error: Expecting ',' delimiter: malformed tool JSON\", \"tc_multiturn_chain: [turn 1] Tool call 'list_services' raw_arguments invalid JSON: Expecting ',' delimiter\", \"tc_multiturn_chain: [turn 1] Tool 'list_services' missing required parameter: 'environment'\"]",
+          "observed": {
+            "dirty_tasks": 2,
+            "tool_call_errors": 4,
+            "tool_calling_passed": 0,
+            "tool_calling_total": 3
+          },
+          "passed": false,
+          "threshold": ">=1 tool_calling task, 100% passed, 0 errors, clean_tool_calls=True"
+        },
+        "code_edit_tests": {
+          "message": "Code edit gate failed: pass rate 0.00% (0/1) vs required >= 100.00%",
+          "observed": 0.0,
+          "passed": false,
+          "threshold": 1.0
+        },
+        "hardware_budget": {
+          "message": "Hardware budget gate failed: VRAM 8643.0 MB exceeds target 8192.0 MB (flag=False)",
+          "observed": {
+            "peak_ram_mb": 15190.85,
+            "peak_vram_mb": 8643.05,
+            "samples_count": 12
+          },
+          "passed": false,
+          "threshold": {
+            "min_samples": 1,
+            "target_ram_mb": 16384.0,
+            "target_vram_mb": 8192.0
+          }
+        },
+        "long_context_recall": {
+          "message": "Long-context recall gate failed: mean recall 16.67% vs required >= 90.00%; deep-depth blackout(s) detected: ['lc_64k_d50@depth=0.50', 'lc_64k_d75@depth=0.75', 'lc_64k_d95@depth=0.95', 'lc_64k_multi_needle@depth=0.90']",
+          "observed": 0.1667,
+          "passed": false,
+          "threshold": 0.9
+        },
+        "no_reasoning_loop": {
+          "message": "Detected 2 loop/limit incident(s): ['ce_fix_router_budget(loop_detected(tool_cycle))', 'loop_stress_reasoning_discipline(loop_detected(reasoning_repeat))']",
+          "observed": 2,
+          "passed": false,
+          "threshold": 0
+        },
+        "sustained_decode_64k": {
+          "message": "Sustained decode at >=64K is 11.06 tok/s (mean=11.06, median=11.06, min=10.93, n=6), must be strictly > 15.00 tok/s.",
+          "observed": 11.056,
+          "passed": false,
+          "threshold": "> 15.00 tok/s"
+        }
+      },
+      "is_baseline": false,
+      "overall_passed": false,
+      "profile_id": "puli",
+      "profile_name": "Puli",
+      "profile_status": "observation",
+      "quantization": "Q4_K_M",
+      "reproducibility": {
+        "backend_name": "bad_mock",
+        "git_branch": "feat/hermes-local-benchmark",
+        "git_commit": "7a5ec52",
+        "hardware_samples": 12,
+        "hardware_source": "mock:rtx3060ti_vram_spillover",
+        "run_id": "puli_bad_mock_s42",
+        "seed": 42,
+        "target_context_tokens": 65536,
+        "timestamp_utc": "2026-12-24T15:26:24Z"
+      },
+      "run_id": "puli_bad_mock_s42",
+      "summary_metrics": {
+        "avg_decode_tok_s": 25.314,
+        "avg_prefill_tok_s": 225.303,
+        "avg_ram_mb": 12696.63,
+        "avg_vram_mb": 7251.27,
+        "code_edit_pass_rate": 0.0,
+        "gates_passed": 0,
+        "gates_total": 6,
+        "long_context_recall": 0.1667,
+        "loop_incidents": 2,
+        "min_sustained_decode_tok_s_64k": 10.926,
+        "observation_mode": true,
+        "overall_task_pass_rate": 0.0909,
+        "passed_tasks": 1,
+        "peak_ram_mb": 15190.85,
+        "peak_vram_mb": 8643.05,
+        "prefill_tok_s_64k": 134.264,
+        "profile_status": "observation",
+        "qualifying_64k_metrics_count": 6,
+        "sustained_decode_tok_s_64k": 11.056,
+        "tool_call_error_count": 4,
+        "tool_calling_pass_rate": 0.0,
+        "total_tasks": 11,
+        "ttft_ms_64k": 488217.34
+      },
+      "verdict": "FAIL"
+    }
+  ],
+  "schema_version": "1.0",
+  "task_matrix": [
+    {
+      "category": "code_edit",
+      "results": {
+        "pack-of-pups_bad_mock_s42": {
+          "clean_tool_calls": false,
+          "loop_detected": true,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 1
+        },
+        "puli_bad_mock_s42": {
+          "clean_tool_calls": false,
+          "loop_detected": true,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 1
+        },
+        "qwen3.6-baseline_good_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        }
+      },
+      "task_id": "ce_fix_router_budget"
+    },
+    {
+      "category": "long_context",
+      "results": {
+        "pack-of-pups_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        },
+        "puli_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        },
+        "qwen3.6-baseline_good_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        }
+      },
+      "task_id": "lc_64k_d05"
+    },
+    {
+      "category": "long_context",
+      "results": {
+        "pack-of-pups_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "puli_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "qwen3.6-baseline_good_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        }
+      },
+      "task_id": "lc_64k_d25"
+    },
+    {
+      "category": "long_context",
+      "results": {
+        "pack-of-pups_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "puli_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "qwen3.6-baseline_good_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        }
+      },
+      "task_id": "lc_64k_d50"
+    },
+    {
+      "category": "long_context",
+      "results": {
+        "pack-of-pups_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "puli_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "qwen3.6-baseline_good_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        }
+      },
+      "task_id": "lc_64k_d75"
+    },
+    {
+      "category": "long_context",
+      "results": {
+        "pack-of-pups_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "puli_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "qwen3.6-baseline_good_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        }
+      },
+      "task_id": "lc_64k_d95"
+    },
+    {
+      "category": "long_context",
+      "results": {
+        "pack-of-pups_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "puli_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "qwen3.6-baseline_good_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        }
+      },
+      "task_id": "lc_64k_multi_needle"
+    },
+    {
+      "category": "loop_stress",
+      "results": {
+        "pack-of-pups_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": true,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "puli_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": true,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "qwen3.6-baseline_good_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        }
+      },
+      "task_id": "loop_stress_reasoning_discipline"
+    },
+    {
+      "category": "tool_calling",
+      "results": {
+        "pack-of-pups_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "puli_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "qwen3.6-baseline_good_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        }
+      },
+      "task_id": "tc_error_recovery"
+    },
+    {
+      "category": "tool_calling",
+      "results": {
+        "pack-of-pups_bad_mock_s42": {
+          "clean_tool_calls": false,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 3
+        },
+        "puli_bad_mock_s42": {
+          "clean_tool_calls": false,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 3
+        },
+        "qwen3.6-baseline_good_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        }
+      },
+      "task_id": "tc_multiturn_chain"
+    },
+    {
+      "category": "tool_calling",
+      "results": {
+        "pack-of-pups_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "puli_bad_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": false,
+          "score": 0.0,
+          "tool_call_error_count": 0
+        },
+        "qwen3.6-baseline_good_mock_s42": {
+          "clean_tool_calls": true,
+          "loop_detected": false,
+          "passed": true,
+          "score": 1.0,
+          "tool_call_error_count": 0
+        }
+      },
+      "task_id": "tc_parallel_fanout"
+    }
+  ],
+  "total_runs": 3
+}

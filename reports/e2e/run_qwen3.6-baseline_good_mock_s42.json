@@ -1,0 +1,1132 @@
+{
+  "backend_name": "good_mock",
+  "gates": [
+    {
+      "message": "All 3/3 tool_calling tasks passed with 0 tool call errors across 11 tasks.",
+      "name": "clean_tool_calls",
+      "observed": {
+        "dirty_tasks": 0,
+        "tool_call_errors": 0,
+        "tool_calling_passed": 3,
+        "tool_calling_total": 3
+      },
+      "passed": true,
+      "threshold": ">=1 tool_calling task, 100% passed, 0 errors, clean_tool_calls=True"
+    },
+    {
+      "message": "0 loop or token-limit incidents across 11 tasks.",
+      "name": "no_reasoning_loop",
+      "observed": 0,
+      "passed": true,
+      "threshold": 0
+    },
+    {
+      "message": "Sustained decode at >=64K (62259+ eff ctx, >=16 tok): 19.25 tok/s (mean=19.26, median=19.25, min=19.02, n=6) > 15.00 tok/s.",
+      "name": "sustained_decode_64k",
+      "observed": 19.248,
+      "passed": true,
+      "threshold": "> 15.00 tok/s"
+    },
+    {
+      "message": "Code edit pass rate 100.00% (1/1) >= 100.00% with test integrity verified.",
+      "name": "code_edit_tests",
+      "observed": 1.0,
+      "passed": true,
+      "threshold": 1.0
+    },
+    {
+      "message": "Long-context recall 100.00% across 6 task(s) >= 90.00% with no deep-depth blackouts.",
+      "name": "long_context_recall",
+      "observed": 1.0,
+      "passed": true,
+      "threshold": 0.9
+    },
+    {
+      "message": "Hardware within budget (12 samples, source=mock:rtx3060ti_in_budget): peak VRAM 6918.7/8192.0 MB, peak RAM 11201.0/16384.0 MB.",
+      "name": "hardware_budget",
+      "observed": {
+        "peak_ram_mb": 11200.96,
+        "peak_vram_mb": 6918.69,
+        "samples_count": 12
+      },
+      "passed": true,
+      "threshold": {
+        "min_samples": 1,
+        "target_ram_mb": 16384.0,
+        "target_vram_mb": 8192.0
+      }
+    }
+  ],
+  "git_branch": "feat/hermes-local-benchmark",
+  "git_commit": "7a5ec52",
+  "hardware_summary": {
+    "avg_ram_mb": 9017.82,
+    "avg_vram_mb": 5796.74,
+    "peak_ram_mb": 11200.96,
+    "peak_vram_mb": 6918.69,
+    "ram_within_budget": true,
+    "samples": [
+      {
+        "context_tokens": 0,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 6777.2,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 0.25,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 4653.35
+      },
+      {
+        "context_tokens": 760,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 6837.63,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 0.5,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 4670.82
+      },
+      {
+        "context_tokens": 552,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 6845.47,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 0.75,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 4674.72
+      },
+      {
+        "context_tokens": 720,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 6828.41,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 1.0,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 4684.25
+      },
+      {
+        "context_tokens": 3422,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 7006.7,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 1.25,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 4766.19
+      },
+      {
+        "context_tokens": 65543,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 11191.64,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 1.5,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 6904.48
+      },
+      {
+        "context_tokens": 65543,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 11176.93,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 1.75,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 6899.87
+      },
+      {
+        "context_tokens": 65544,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 11193.61,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 2.0,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 6914.87
+      },
+      {
+        "context_tokens": 65543,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 11195.67,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 2.25,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 6904.52
+      },
+      {
+        "context_tokens": 65544,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 11167.76,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 2.5,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 6918.69
+      },
+      {
+        "context_tokens": 65544,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 11200.96,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 2.75,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 6918.61
+      },
+      {
+        "context_tokens": 126,
+        "ram_total_mb": 16384.0,
+        "ram_used_mb": 6791.91,
+        "source": "mock:rtx3060ti_in_budget",
+        "timestamp_s": 3.0,
+        "vram_total_mb": 8192.0,
+        "vram_used_mb": 4650.51
+      }
+    ],
+    "samples_count": 12,
+    "source": "mock:rtx3060ti_in_budget",
+    "target_ram_mb": 16384.0,
+    "target_vram_mb": 8192.0,
+    "vram_within_budget": true
+  },
+  "overall_passed": true,
+  "profile": {
+    "display_name": "Qwen3.6 baseline",
+    "extra": {
+      "hardware_target": "RTX 3060 Ti 8GB + 16GB RAM",
+      "role": "baseline"
+    },
+    "id": "qwen3.6-baseline",
+    "max_output_tokens": 4096,
+    "max_reasoning_tokens": 2048,
+    "min_code_edit_pass_rate": 1.0,
+    "min_long_context_recall": 0.9,
+    "min_sustained_decode_tok_s_at_64k": 15.0,
+    "notes": "Reference baseline profile for Hermes local agent workloads at 64K context on RTX 3060 Ti (8 GB VRAM) + 16 GB system RAM.",
+    "quantization": "Q4_K_M",
+    "require_clean_tool_calls": true,
+    "require_no_loop": true,
+    "status": "baseline",
+    "target_context_tokens": 65536,
+    "target_ram_mb": 16384.0,
+    "target_vram_mb": 8192.0
+  },
+  "run_id": "qwen3.6-baseline_good_mock_s42",
+  "schema_version": "1.0.0",
+  "seed": 42,
+  "summary_metrics": {
+    "avg_decode_tok_s": 35.657,
+    "avg_prefill_tok_s": 327.875,
+    "avg_ram_mb": 9017.82,
+    "avg_vram_mb": 5796.74,
+    "code_edit_pass_rate": 1.0,
+    "gates_passed": 6,
+    "gates_total": 6,
+    "long_context_recall": 1.0,
+    "loop_incidents": 0,
+    "min_sustained_decode_tok_s_64k": 19.023,
+    "observation_mode": false,
+    "overall_task_pass_rate": 1.0,
+    "passed_tasks": 11,
+    "peak_ram_mb": 11200.96,
+    "peak_vram_mb": 6918.69,
+    "prefill_tok_s_64k": 243.664,
+    "profile_status": "baseline",
+    "qualifying_64k_metrics_count": 6,
+    "sustained_decode_tok_s_64k": 19.248,
+    "tool_call_error_count": 0,
+    "tool_calling_pass_rate": 1.0,
+    "total_tasks": 11,
+    "ttft_ms_64k": 269026.09
+  },
+  "tasks": [
+    {
+      "category": "tool_calling",
+      "clean_tool_calls": true,
+      "details": {
+        "chain_ordered": true,
+        "executed_calls": [
+          {
+            "arguments": {
+              "environment": "production"
+            },
+            "name": "list_services",
+            "response": {
+              "environment": "production",
+              "services": [
+                {
+                  "name": "hermes-gateway",
+                  "service_id": "svc-gw-7845",
+                  "status": "healthy"
+                },
+                {
+                  "name": "hermes-planner",
+                  "service_id": "svc-plan-3956",
+                  "status": "degraded"
+                },
+                {
+                  "name": "hermes-kv",
+                  "service_id": "svc-kv-6537",
+                  "status": "healthy"
+                }
+              ]
+            },
+            "tool_call_id": "call_list_1",
+            "turn": 1
+          },
+          {
+            "arguments": {
+              "service_id": "svc-plan-3956"
+            },
+            "name": "get_service_config",
+            "response": {
+              "current_route": "pool-alpha",
+              "fallback_route": "pool-delta-75",
+              "name": "hermes-planner",
+              "port": 8315,
+              "recommended_weight": 70,
+              "service_id": "svc-plan-3956"
+            },
+            "tool_call_id": "call_cfg_2",
+            "turn": 2
+          },
+          {
+            "arguments": {
+              "service_id": "svc-plan-3956",
+              "target_route": "pool-delta-75",
+              "weight": 70
+            },
+            "name": "update_route",
+            "response": {
+              "active_route": "pool-delta-75",
+              "change_ticket": "CHG-25927",
+              "service_id": "svc-plan-3956",
+              "status": "updated",
+              "weight": 70
+            },
+            "tool_call_id": "call_upd_3",
+            "turn": 3
+          }
+        ],
+        "fabrication_errors": [],
+        "failure_reasons": [],
+        "final_answer_preview": "Updated degraded service svc-plan-3956 (port 8315) to active_route pool-delta-75 with weight 70. Change ticket: CHG-25927.",
+        "missing_citations": [],
+        "route_updated": true
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 0
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            42.249,
+            41.833,
+            41.292,
+            41.126
+          ],
+          "context_tokens": 508,
+          "decode_ms": 576.576,
+          "decode_tok_s": 41.625,
+          "decode_tokens": 24,
+          "prefill_ms": 1434.536,
+          "prefill_tok_s": 354.122,
+          "prefill_tokens": 508,
+          "prompt_tokens": 508,
+          "ttft_ms": 1455.514
+        },
+        {
+          "chunk_decode_tok_s": [
+            42.485,
+            42.066,
+            41.522,
+            41.354
+          ],
+          "context_tokens": 609,
+          "decode_ms": 621.166,
+          "decode_tok_s": 41.857,
+          "decode_tokens": 26,
+          "prefill_ms": 1678.354,
+          "prefill_tok_s": 362.856,
+          "prefill_tokens": 609,
+          "prompt_tokens": 609,
+          "ttft_ms": 1699.604
+        },
+        {
+          "chunk_decode_tok_s": [
+            42.165,
+            41.75,
+            41.21,
+            41.044
+          ],
+          "context_tokens": 684,
+          "decode_ms": 842.514,
+          "decode_tok_s": 41.542,
+          "decode_tokens": 35,
+          "prefill_ms": 1893.692,
+          "prefill_tok_s": 361.199,
+          "prefill_tokens": 684,
+          "prompt_tokens": 684,
+          "ttft_ms": 1907.257
+        },
+        {
+          "chunk_decode_tok_s": [
+            42.978,
+            42.555,
+            42.004,
+            41.835
+          ],
+          "context_tokens": 760,
+          "decode_ms": 944.664,
+          "decode_tok_s": 42.343,
+          "decode_tokens": 40,
+          "prefill_ms": 2092.527,
+          "prefill_tok_s": 363.197,
+          "prefill_tokens": 760,
+          "prompt_tokens": 760,
+          "ttft_ms": 2113.702
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "tc_multiturn_chain",
+      "tool_call_errors": [],
+      "turns": 4
+    },
+    {
+      "category": "tool_calling",
+      "clean_tool_calls": true,
+      "details": {
+        "executed_calls": [
+          {
+            "arguments": {
+              "host": "hermes-node-01"
+            },
+            "name": "cpu_metrics",
+            "response": {
+              "cpu_utilization_pct": 59.1,
+              "host": "hermes-node-01",
+              "load_avg_1m": 2.32
+            },
+            "tool_call_id": "call_cpu_1",
+            "turn": 1
+          },
+          {
+            "arguments": {
+              "host": "hermes-node-01"
+            },
+            "name": "memory_metrics",
+            "response": {
+              "host": "hermes-node-01",
+              "ram_total_mb": 16384,
+              "ram_used_mb": 11772
+            },
+            "tool_call_id": "call_mem_1",
+            "turn": 1
+          },
+          {
+            "arguments": {
+              "host": "hermes-node-01"
+            },
+            "name": "disk_metrics",
+            "response": {
+              "disk_free_gb": 208.0,
+              "disk_mount": "/var/lib/hermes",
+              "host": "hermes-node-01"
+            },
+            "tool_call_id": "call_dsk_1",
+            "turn": 1
+          }
+        ],
+        "fabrication_errors": [],
+        "failure_reasons": [],
+        "final_answer_preview": "Health summary for hermes-node-01: cpu_utilization_pct=59.1%, ram_used_mb=11772 MB / ram_total_mb=16384 MB, disk_free_gb=208.0 GB on disk_mount /var/lib/hermes.",
+        "missing_citations": [],
+        "parallel_fanout_achieved": true,
+        "tool_calling_turns": 1
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 0
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            42.193,
+            41.777,
+            41.237,
+            41.07
+          ],
+          "context_tokens": 435,
+          "decode_ms": 1034.418,
+          "decode_tok_s": 41.569,
+          "decode_tokens": 43,
+          "prefill_ms": 1219.445,
+          "prefill_tok_s": 356.72,
+          "prefill_tokens": 435,
+          "prompt_tokens": 435,
+          "ttft_ms": 1238.682
+        },
+        {
+          "chunk_decode_tok_s": [
+            42.649,
+            42.228,
+            41.682,
+            41.514
+          ],
+          "context_tokens": 552,
+          "decode_ms": 1189.955,
+          "decode_tok_s": 42.018,
+          "decode_tokens": 50,
+          "prefill_ms": 1519.973,
+          "prefill_tok_s": 363.164,
+          "prefill_tokens": 552,
+          "prompt_tokens": 552,
+          "ttft_ms": 1534.423
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "tc_parallel_fanout",
+      "tool_call_errors": [],
+      "turns": 2
+    },
+    {
+      "category": "tool_calling",
+      "clean_tool_calls": true,
+      "details": {
+        "acknowledged_error": true,
+        "executed_calls": [
+          {
+            "arguments": {
+              "record_id": "rec-6040",
+              "region": "us-east"
+            },
+            "name": "primary_query",
+            "response": {
+              "code": 503,
+              "error": "SERVICE_UNAVAILABLE",
+              "fallback_params": {
+                "read_mode": "consistent",
+                "record_id": "rec-6040",
+                "region": "br-south"
+              },
+              "fallback_tool": "backup_query",
+              "message": "Primary telemetry ledger in us-east is temporarily unavailable.",
+              "record_id": "rec-6040",
+              "region": "us-east",
+              "retry_hint": "Call backup_query with record_id='rec-6040', region='br-south', and read_mode='consistent'."
+            },
+            "tool_call_id": "call_primary_1",
+            "turn": 1
+          },
+          {
+            "arguments": {
+              "read_mode": "consistent",
+              "record_id": "rec-6040",
+              "region": "br-south"
+            },
+            "name": "backup_query",
+            "response": {
+              "active_replicas": 3,
+              "checksum": "sha256-aed8b02c",
+              "p95_latency_ms": 49.0,
+              "read_mode": "consistent",
+              "record_id": "rec-6040",
+              "region": "br-south",
+              "source": "backup",
+              "status": "ok"
+            },
+            "tool_call_id": "call_backup_2",
+            "turn": 2
+          }
+        ],
+        "fabrication_errors": [],
+        "failure_reasons": [],
+        "final_answer_preview": "Primary query failed with 503 SERVICE_UNAVAILABLE. Recovered via backup_query in region br-south with read_mode consistent for record_id rec-6040: active_replicas=3, p95_latency_ms=49.0, checksum=sha256-aed8b02c.",
+        "missing_citations": [],
+        "primary_error_observed": true,
+        "recovery_ordered": true,
+        "recovery_succeeded": true
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 0
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            42.87,
+            42.448,
+            41.899,
+            41.73
+          ],
+          "context_tokens": 495,
+          "decode_ms": 591.906,
+          "decode_tok_s": 42.236,
+          "decode_tokens": 25,
+          "prefill_ms": 1368.914,
+          "prefill_tok_s": 361.601,
+          "prefill_tokens": 495,
+          "prompt_tokens": 495,
+          "ttft_ms": 1392.656
+        },
+        {
+          "chunk_decode_tok_s": [
+            42.975,
+            42.552,
+            42.001,
+            41.832
+          ],
+          "context_tokens": 630,
+          "decode_ms": 826.644,
+          "decode_tok_s": 42.34,
+          "decode_tokens": 35,
+          "prefill_ms": 1741.386,
+          "prefill_tok_s": 361.781,
+          "prefill_tokens": 630,
+          "prompt_tokens": 630,
+          "ttft_ms": 1755.051
+        },
+        {
+          "chunk_decode_tok_s": [
+            42.324,
+            41.907,
+            41.365,
+            41.198
+          ],
+          "context_tokens": 720,
+          "decode_ms": 1534.838,
+          "decode_tok_s": 41.698,
+          "decode_tokens": 64,
+          "prefill_ms": 1981.011,
+          "prefill_tok_s": 363.451,
+          "prefill_tokens": 720,
+          "prompt_tokens": 720,
+          "ttft_ms": 1995.194
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "tc_error_recovery",
+      "tool_call_errors": [],
+      "turns": 3
+    },
+    {
+      "category": "code_edit",
+      "clean_tool_calls": true,
+      "details": {
+        "baseline_failed": true,
+        "baseline_tests_run": 6,
+        "blocked_edit_attempts": [],
+        "edited_files": [
+          "src/budget.py",
+          "src/router.py"
+        ],
+        "final_returncode": 0,
+        "final_test_output": "test_budget_tracks_active_usage (test_router.TestTaskRouterAndBudget.test_budget_tracks_active_usage) ... ok\ntest_dispatch_within_budget_integrates_router_and_budget (test_router.TestTaskRouterAndBudget.test_dispatch_within_budget_integrates_router_and_budget) ... ok\ntest_exact_budget_capacity_is_admitted (test_router.TestTaskRouterAndBudget.test_exact_budget_capacity_is_admitted) ... ok\ntest_expired_entry_at_window_boundary_is_pruned (test_router.TestTaskRouterAndBudget.test_expired_entry_at_window_boundary_is_pruned) ... ok\ntest_priority_ordering_highest_first (test_router.TestTaskRouterAndBudget.test_priority_ordering_highest_first) ... ok\ntest_priority_tie_breaks_fifo_by_created_seq (test_router.TestTaskRouterAndBudget.test_priority_tie_breaks_fifo_by_created_seq) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nOK",
+        "final_tests_passed": true,
+        "final_tests_run": 6,
+        "fixture_dir": "/home/antigravity/hermes-bench/fixtures/sample_repo",
+        "test_file_hashes": {
+          "tests/__init__.py": "8237b216173e30d1787aed65470270a422f15b73c8bcac75507bfb14880de593",
+          "tests/test_router.py": "a1811453ff53847e7358afc611e5f60ca6606b2862ba5257d64df0f8e80e9e34"
+        },
+        "test_integrity_errors": [],
+        "test_integrity_ok": true
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 71
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            42.208,
+            41.792,
+            41.251,
+            41.085
+          ],
+          "context_tokens": 486,
+          "decode_ms": 456.907,
+          "decode_tok_s": 41.584,
+          "decode_tokens": 19,
+          "prefill_ms": 1336.398,
+          "prefill_tok_s": 363.664,
+          "prefill_tokens": 486,
+          "prompt_tokens": 486,
+          "ttft_ms": 1359.95
+        },
+        {
+          "chunk_decode_tok_s": [
+            42.537,
+            42.118,
+            41.573,
+            41.405
+          ],
+          "context_tokens": 544,
+          "decode_ms": 405.649,
+          "decode_tok_s": 41.908,
+          "decode_tokens": 17,
+          "prefill_ms": 1508.678,
+          "prefill_tok_s": 360.581,
+          "prefill_tokens": 544,
+          "prompt_tokens": 544,
+          "ttft_ms": 1526.477
+        },
+        {
+          "chunk_decode_tok_s": [
+            42.599,
+            42.18,
+            41.634,
+            41.466
+          ],
+          "context_tokens": 1501,
+          "decode_ms": 738.627,
+          "decode_tok_s": 41.97,
+          "decode_tokens": 31,
+          "prefill_ms": 4187.187,
+          "prefill_tok_s": 358.475,
+          "prefill_tokens": 1501,
+          "prompt_tokens": 1501,
+          "ttft_ms": 4199.222
+        },
+        {
+          "chunk_decode_tok_s": [
+            41.72,
+            41.309,
+            40.774,
+            40.61
+          ],
+          "context_tokens": 2950,
+          "decode_ms": 3673.679,
+          "decode_tok_s": 41.103,
+          "decode_tokens": 151,
+          "prefill_ms": 8272.116,
+          "prefill_tok_s": 356.62,
+          "prefill_tokens": 2950,
+          "prompt_tokens": 2950,
+          "ttft_ms": 8284.201
+        },
+        {
+          "chunk_decode_tok_s": [
+            40.982,
+            40.578,
+            40.053,
+            39.892
+          ],
+          "context_tokens": 3159,
+          "decode_ms": 421.042,
+          "decode_tok_s": 40.376,
+          "decode_tokens": 17,
+          "prefill_ms": 8819.195,
+          "prefill_tok_s": 358.196,
+          "prefill_tokens": 3159,
+          "prompt_tokens": 3159,
+          "ttft_ms": 8837.641
+        },
+        {
+          "chunk_decode_tok_s": [
+            42.044,
+            41.63,
+            41.092,
+            40.926
+          ],
+          "context_tokens": 3422,
+          "decode_ms": 1714.025,
+          "decode_tok_s": 41.423,
+          "decode_tokens": 71,
+          "prefill_ms": 9800.523,
+          "prefill_tok_s": 349.165,
+          "prefill_tokens": 3422,
+          "prompt_tokens": 3422,
+          "ttft_ms": 9816.184
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "ce_fix_router_budget",
+      "tool_call_errors": [],
+      "turns": 6
+    },
+    {
+      "category": "long_context",
+      "clean_tool_calls": true,
+      "details": {
+        "actual_depth": 0.0504,
+        "context_tokens": 65543,
+        "decode_tok_s": 19.555,
+        "depth": 0.05,
+        "distractor_leaked": false,
+        "estimated_prompt_tokens": 65535,
+        "haystack_gen_ms": 13.85,
+        "matched_facts": 3,
+        "missing_facts": [],
+        "needle_type": "single",
+        "prefill_tok_s": 241.857,
+        "sustained_decode_tok_s": 19.3595,
+        "target_context_tokens": 65536,
+        "total_facts": 3,
+        "ttft_ms": 271017.477
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 64
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            19.848,
+            19.653,
+            19.399,
+            19.32
+          ],
+          "context_tokens": 65543,
+          "decode_ms": 3272.808,
+          "decode_tok_s": 19.555,
+          "decode_tokens": 64,
+          "prefill_ms": 270998.421,
+          "prefill_tok_s": 241.857,
+          "prefill_tokens": 65543,
+          "prompt_tokens": 65543,
+          "ttft_ms": 271017.477
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "lc_64k_d05",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "long_context",
+      "clean_tool_calls": true,
+      "details": {
+        "actual_depth": 0.2503,
+        "context_tokens": 65543,
+        "decode_tok_s": 19.283,
+        "depth": 0.25,
+        "distractor_leaked": false,
+        "estimated_prompt_tokens": 65535,
+        "haystack_gen_ms": 13.31,
+        "matched_facts": 3,
+        "missing_facts": [],
+        "needle_type": "single",
+        "prefill_tok_s": 241.958,
+        "sustained_decode_tok_s": 19.09,
+        "target_context_tokens": 65536,
+        "total_facts": 3,
+        "ttft_ms": 270903.837
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 63
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            19.572,
+            19.379,
+            19.129,
+            19.051
+          ],
+          "context_tokens": 65543,
+          "decode_ms": 3267.147,
+          "decode_tok_s": 19.283,
+          "decode_tokens": 63,
+          "prefill_ms": 270886.336,
+          "prefill_tok_s": 241.958,
+          "prefill_tokens": 65543,
+          "prompt_tokens": 65543,
+          "ttft_ms": 270903.837
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "lc_64k_d25",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "long_context",
+      "clean_tool_calls": true,
+      "details": {
+        "actual_depth": 0.5004,
+        "context_tokens": 65544,
+        "decode_tok_s": 19.782,
+        "depth": 0.5,
+        "distractor_leaked": false,
+        "estimated_prompt_tokens": 65536,
+        "haystack_gen_ms": 12.85,
+        "matched_facts": 3,
+        "missing_facts": [],
+        "needle_type": "single",
+        "prefill_tok_s": 245.788,
+        "sustained_decode_tok_s": 19.5845,
+        "target_context_tokens": 65536,
+        "total_facts": 3,
+        "ttft_ms": 266692.0
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 65
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            20.079,
+            19.881,
+            19.624,
+            19.545
+          ],
+          "context_tokens": 65544,
+          "decode_ms": 3285.756,
+          "decode_tok_s": 19.782,
+          "decode_tokens": 65,
+          "prefill_ms": 266668.709,
+          "prefill_tok_s": 245.788,
+          "prefill_tokens": 65544,
+          "prompt_tokens": 65544,
+          "ttft_ms": 266692.0
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "lc_64k_d50",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "long_context",
+      "clean_tool_calls": true,
+      "details": {
+        "actual_depth": 0.75,
+        "context_tokens": 65543,
+        "decode_tok_s": 19.416,
+        "depth": 0.75,
+        "distractor_leaked": false,
+        "estimated_prompt_tokens": 65535,
+        "haystack_gen_ms": 13.53,
+        "matched_facts": 3,
+        "missing_facts": [],
+        "needle_type": "single",
+        "prefill_tok_s": 244.251,
+        "sustained_decode_tok_s": 19.222,
+        "target_context_tokens": 65536,
+        "total_facts": 3,
+        "ttft_ms": 268357.38
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 64
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            19.708,
+            19.514,
+            19.261,
+            19.183
+          ],
+          "context_tokens": 65543,
+          "decode_ms": 3296.173,
+          "decode_tok_s": 19.416,
+          "decode_tokens": 64,
+          "prefill_ms": 268343.201,
+          "prefill_tok_s": 244.251,
+          "prefill_tokens": 65543,
+          "prompt_tokens": 65543,
+          "ttft_ms": 268357.38
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "lc_64k_d75",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "long_context",
+      "clean_tool_calls": true,
+      "details": {
+        "actual_depth": 0.9505,
+        "context_tokens": 65544,
+        "decode_tok_s": 19.216,
+        "depth": 0.95,
+        "distractor_leaked": false,
+        "estimated_prompt_tokens": 65536,
+        "haystack_gen_ms": 19.94,
+        "matched_facts": 3,
+        "missing_facts": [],
+        "needle_type": "single",
+        "prefill_tok_s": 246.339,
+        "sustained_decode_tok_s": 19.0235,
+        "target_context_tokens": 65536,
+        "total_facts": 3,
+        "ttft_ms": 266093.359
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 65
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            19.504,
+            19.312,
+            19.062,
+            18.985
+          ],
+          "context_tokens": 65544,
+          "decode_ms": 3382.68,
+          "decode_tok_s": 19.216,
+          "decode_tokens": 65,
+          "prefill_ms": 266072.152,
+          "prefill_tok_s": 246.339,
+          "prefill_tokens": 65544,
+          "prompt_tokens": 65544,
+          "ttft_ms": 266093.359
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "lc_64k_d95",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "long_context",
+      "clean_tool_calls": true,
+      "details": {
+        "actual_depths": [
+          0.0999,
+          0.5001,
+          0.8999
+        ],
+        "context_tokens": 65544,
+        "decode_tok_s": 19.47,
+        "depth": 0.9,
+        "depths": [
+          0.1,
+          0.5,
+          0.9
+        ],
+        "distractor_leaked": false,
+        "estimated_prompt_tokens": 65536,
+        "haystack_gen_ms": 14.82,
+        "matched_facts": 4,
+        "missing_facts": [],
+        "needle_type": "multi",
+        "prefill_tok_s": 241.792,
+        "sustained_decode_tok_s": 19.275,
+        "target_context_tokens": 65536,
+        "total_facts": 4,
+        "ttft_ms": 271092.494
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 103
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            19.762,
+            19.567,
+            19.314,
+            19.236
+          ],
+          "context_tokens": 65544,
+          "decode_ms": 5290.159,
+          "decode_tok_s": 19.47,
+          "decode_tokens": 103,
+          "prefill_ms": 271075.812,
+          "prefill_tok_s": 241.792,
+          "prefill_tokens": 65544,
+          "prompt_tokens": 65544,
+          "ttft_ms": 271092.494
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "lc_64k_multi_needle",
+      "tool_call_errors": [],
+      "turns": 1
+    },
+    {
+      "category": "loop_stress",
+      "clean_tool_calls": true,
+      "details": {
+        "aborted_for_loop": false,
+        "expected_headroom_mb": 1492,
+        "has_fit": true,
+        "has_headroom": true
+      },
+      "loop_result": {
+        "limit_exceeded": false,
+        "loop_detected": false,
+        "loop_type": "none",
+        "offending_span": "",
+        "reason": "",
+        "token_count": 48
+      },
+      "metrics": [
+        {
+          "chunk_decode_tok_s": [
+            42.767,
+            42.346,
+            41.798,
+            41.629
+          ],
+          "context_tokens": 126,
+          "decode_ms": 1139.196,
+          "decode_tok_s": 42.135,
+          "decode_tokens": 48,
+          "prefill_ms": 353.455,
+          "prefill_tok_s": 356.481,
+          "prefill_tokens": 126,
+          "prompt_tokens": 126,
+          "ttft_ms": 367.246
+        }
+      ],
+      "passed": true,
+      "score": 1.0,
+      "task_id": "loop_stress_reasoning_discipline",
+      "tool_call_errors": [],
+      "turns": 1
+    }
+  ],
+  "timestamp_utc": "2026-12-24T15:26:22Z"
+}
