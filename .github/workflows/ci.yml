@@ -1,0 +1,66 @@
+name: Hermes Bench CI
+
+on:
+  push:
+    branches: ["main", "feat/*"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Audit pure Python stdlib imports (zero external dependencies)
+        run: |
+          python3 - <<'PY'
+          import ast, pathlib, sys
+          stdlib = sys.stdlib_module_names
+          local = {"hermes_bench", "tests", "src"}
+          bad = []
+          for p in pathlib.Path(".").rglob("*.py"):
+              tree = ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Import):
+                      for alias in node.names:
+                          root = alias.name.split(".")[0]
+                          if root not in stdlib and root not in local:
+                              bad.append((str(p), root))
+                  elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                      root = node.module.split(".")[0]
+                      if root not in stdlib and root not in local:
+                          bad.append((str(p), root))
+          assert not bad, f"Non-stdlib imports detected: {bad}"
+          print("Pure stdlib import audit: PASS")
+          PY
+
+      - name: Run full unit and adversarial test suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run end-to-end mock benchmarks and comparative report
+        run: |
+          mkdir -p /tmp/hermes_ci_reports
+          python3 -m hermes_bench list-profiles
+          python3 -m hermes_bench run --backend good_mock --profile qwen3.6-baseline --output-dir /tmp/hermes_ci_reports --seed 42
+          set +e
+          python3 -m hermes_bench run --backend bad_mock --profile pack-of-pups --output-dir /tmp/hermes_ci_reports --seed 42
+          BAD_RC=$?
+          python3 -m hermes_bench run --backend bad_mock --profile puli --output-dir /tmp/hermes_ci_reports --seed 42
+          PULI_RC=$?
+          set -e
+          test "$BAD_RC" -eq 1
+          test "$PULI_RC" -eq 1
+          python3 -m hermes_bench compare \
+            /tmp/hermes_ci_reports/run_qwen3.6-baseline_good_mock_s42.json \
+            /tmp/hermes_ci_reports/run_pack-of-pups_bad_mock_s42.json \
+            /tmp/hermes_ci_reports/run_puli_bad_mock_s42.json \
+            --output-dir /tmp/hermes_ci_reports
+          test -s /tmp/hermes_ci_reports/comparison.json
+          test -s /tmp/hermes_ci_reports/comparison.md

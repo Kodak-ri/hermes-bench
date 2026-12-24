@@ -1,151 +1,228 @@
-# Hermes Local LLM Benchmark Suite (`hermes_bench`)
+# Hermes Bench (`hermes_bench`)
 
-A reproducible, pure Python 3.12 standard-library benchmark suite for evaluating local LLMs as the brain of the **Hermes** agent at **64K context (`65536` tokens)** on **RTX 3060 Ti (`8192 MB` VRAM) + `16384 MB` system RAM**.
+Suíte reproduzível de benchmark em **Python 3.12 (100% biblioteca padrão)** para avaliar LLMs locais como cérebro do agente **Hermes**, calibrada para **contexto alvo de 64K (`65536` tokens)** em hardware **NVIDIA RTX 3060 Ti (8 GB VRAM / `8192 MB`) + 16 GB RAM (`16384 MB`)**.
 
-- **Zero external dependencies:** Pure Python 3.12 stdlib only (no `pip install`, no closed runtimes).
-- **Zero model downloads required for verification:** Built-in deterministic `good_mock` and `bad_mock` backends exercise every benchmark suite and cutoff gate offline.
-- **OpenAI-compatible local server support:** Pure stdlib `urllib.request` SSE streaming backend (`openai_compat`) works with `llama.cpp` server, `vLLM`, `ollama`, and any OpenAI-compatible local endpoint.
+- **Zero dependências externas:** pure Python 3.12 stdlib (sem `pip install`, sem SDKs fechados).
+- **Zero download de modelos e zero runtime fechado:** inclui backends determinísticos `good_mock` e `bad_mock` para validação ponta a ponta offline, além de cliente HTTP OpenAI-compatível (`openai_compat`) em `urllib.request` puro com streaming SSE.
+- **Anti-trapaça auditado adversariamente:** 110 testes unitários e adversariais (`tests/test_adversarial_verifier.py`) cobrindo spoofing de contexto 64K, monkeypatching de `unittest`, vazamento de `<tool_call>` em texto, loops com contadores incrementais e telemetria forjada.
+- **Relatórios comparáveis entre rodadas:** exportação determinística em **JSON** e **Markdown** por rodada e matriz comparativa (`compare`) com deltas em relação à baseline.
 
 ---
 
-## Requirements & Setup
+## Visão Geral da Arquitetura
 
-- Python **3.12+** (standard library only).
-- Run directly from the repository root with `python3 -m hermes_bench ...`:
+```mermaid
+flowchart TD
+    CLI["CLI (python3 -m hermes_bench)"] --> Runner["Runner (hermes_bench/runner.py)"]
+    Profiles["Perfis JSON (profiles/registry.py)"] --> Runner
+    Backend["Backend (good_mock | bad_mock | openai_compat)"] --> Runner
+    HW["HardwareSampler (MockHardwareSampler | SystemHardwareSampler)"] --> Runner
+
+    Runner --> TC["(1) Tool Calling Multi-Turno\nChain + Paralelo + Erro/Recuperação"]
+    Runner --> CE["(2) Code Edit em Fixture\nTempDir + SHA-256 + Anti-Monkeypatch"]
+    Runner --> LC["(4) Contexto Longo 64K\nAgulhas 5%-95% + Multi-Agulha"]
+    Runner --> LS["(3) Loop & Repetition Detector\nRaciocínio + Ciclos + Limite de Tokens"]
+
+    TC & CE & LC & LS --> Eval["Evaluator (reporting/evaluator.py)\n6 Gates Rígidos de Corte"]
+    HW --> Eval
+    Eval --> Comp["Comparator (reporting/comparator.py)\nrun_*.json/md + comparison.json/md"]
+```
+
+Para detalhes internos de schemas, separação de prefill/decode, heurísticas de detecção de loop e proteções de sandbox, consulte:
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arquitetura técnica e contratos de módulo
+- [docs/PROFILES_AND_GATES.md](docs/PROFILES_AND_GATES.md) — Guia de perfis, critérios de corte e relatórios comparativos
+- [PLAN.md](PLAN.md) — Plano arquitetural e contratos congelados de interface
+
+---
+
+## Requisitos e Instalação
+
+- **Python 3.12+** (somente stdlib; nenhuma dependência adicional).
+
+Clone o repositório e execute diretamente pela raiz:
 
 ```bash
 python3 --version
 python3 -m hermes_bench list-profiles
 ```
 
----
+Opcionalmente, instale em modo editável (ainda sem dependências externas) para expor o comando `hermes-bench`:
 
-## Benchmark Suites
-
-1. **Tool Calling (`tool_calling`)**: Multi-turn sequential tool chains, parallel tool fanout in a single turn, structured error injection & recovery, and strict schema / clean tool-call validation (rejecting malformed JSON, leaked tool-call markup, unknown tools, and invalid parameter types).
-2. **Code Editing (`code_edit`)**: Isolated temporary copy of `fixtures/sample_repo` with baseline failing tests verified beforehand, read-only SHA-256 lock on `tests/*.py`, path-traversal jail, and full `unittest` verification after edits.
-3. **Long Context at 64K (`long_context`)**: Needle-in-a-haystack across depths `[0.05, 0.25, 0.50, 0.75, 0.95]` plus multi-needle cross-reference synthesis at `65536` tokens, measuring separate prefill throughput, TTFT, sustained decode throughput, and recall accuracy.
-4. **Loop & Repetition Stress (`loop_stress` + per-turn monitoring)**: Detects reasoning loops, content repetition, alternating tool-call cycles, and reasoning/output token-limit breaches across every turn of every task.
-5. **Hardware Budget Telemetry (`hardware`)**: Samples VRAM and system RAM across context growth via a real system sampler (`nvidia-smi` + `/proc/meminfo`) or deterministic mock presets calibrated for RTX 3060 Ti 8 GB + 16 GB RAM.
-
----
-
-## Built-in Model Profiles
-
-All built-in profiles in [`hermes_bench/profiles/defaults.json`](hermes_bench/profiles/defaults.json) are calibrated for:
-- **Target context:** `65536` tokens (64K)
-- **Hardware budget:** `8192 MB` VRAM (RTX 3060 Ti 8 GB) & `16384 MB` system RAM
-- **Sustained decode threshold at 64K:** strictly `> 15.0 tok/s`
-
-| Profile ID | Display Name | Status | Quantization | Notes |
-|---|---|---|---|---|
-| `qwen3.6-baseline` | Qwen3.6 baseline | `baseline` | `Q4_K_M` | Reference baseline for comparisons and deltas |
-| `pack-of-pups` | Pack of Pups | `candidate` | `Q4_K_M` | Candidate local agent model |
-| `neutrino-2` | Neutrino-2 | `candidate` | `Q4_K_M` | Candidate local agent model |
-| `atomicchat-iq3` | AtomicChat IQ3 | `candidate` | `IQ3_M` | 3-bit importance-quantized VRAM-efficient candidate |
-| `puli` | Puli | `observation` (`em observação`) | `Q4_K_M` | Tracked in observation status; **never exempted** from any cutoff gate |
-
-### Custom Profile Overrides & Extensions
-
-Pass `--config path/to/profiles.json` to override fields on any built-in profile or register new profiles:
-
-```json
-{
-  "profiles": [
-    {
-      "id": "puli",
-      "quantization": "IQ4_XS",
-      "notes": "Puli IQ4_XS em observação — mesmo corte rígido."
-    },
-    {
-      "id": "my-custom-7b",
-      "display_name": "My Custom 7B",
-      "status": "candidate",
-      "quantization": "Q4_K_M",
-      "notes": "Custom local evaluation profile",
-      "min_sustained_decode_tok_s_at_64k": 18.0
-    }
-  ]
-}
+```bash
+pip install --no-build-isolation --no-deps -e .
+hermes-bench list-profiles
 ```
 
 ---
 
-## Hard Cutoff Criteria
+## Suítes de Avaliação
 
-Every run is evaluated by [`evaluate_run`](hermes_bench/reporting/evaluator.py). **ALL 6 gates must pass** for `overall_passed = True` (including `observation` profiles like `puli`):
-
-| Gate | Requirement | Anti-Spoofing Protections |
+| Entregável | Módulo | O que avalia |
 |---|---|---|
-| `clean_tool_calls` | `>= 1` `tool_calling` task executed, 100% passed, `clean_tool_calls == True`, and `0` `tool_call_errors` across all tasks | Checks errors and `clean_tool_calls` across **every** category, not just `tool_calling` |
-| `no_reasoning_loop` | `0` tasks with `loop_detected == True`, `limit_exceeded == True`, or failed `loop_stress` | Checks all tasks plus token-limit breaches |
-| `sustained_decode_64k` | Sustained decode strictly `> 15.0 tok/s` (`15.0` fails) | Uses only calls with `context_tokens >= int(target_context * 0.95)` (`>= 62259`) and `decode_tokens >= 16`; uses tail-window sustained chunk rate capped by `decode_tokens / (decode_ms / 1000)`; fails if no qualifying 64K metrics exist |
-| `code_edit_tests` | `>= 1` `code_edit` task executed, pass rate `>= 1.0` | Requires `test_integrity_ok` not `False`, no `test_integrity_errors`, and verified failing baseline |
-| `long_context_recall` | `>= 1` `long_context` task executed, mean recall `>= 0.90` | Rejects deep-depth total blackouts (`score == 0.0` at depth `>= 0.50` or multi-needle) even if overall mean `>= 0.90` |
-| `hardware_budget` | `samples_count > 0`, peak VRAM `<= 8192 MB`, peak RAM `<= 16384 MB` | Validates raw samples and peak values directly against profile budgets, not just summary booleans |
+| **(1) Tool Calling Multi-Turno** | [`hermes_bench/tasks/tool_calling.py`](hermes_bench/tasks/tool_calling.py) | Encadeamento multi-turno (`tc_multiturn_chain`), chamadas paralelas obrigatórias em um único turno (`tc_parallel_fanout`), injeção de erro `503 SERVICE_UNAVAILABLE` com recuperação via fallback (`tc_error_recovery`) e validação estrita de *tool calls limpas* (JSON, schema, tipos, `tool_call_id` único entre turnos, bloqueio de vazamento de JSON/`<tool_call>`/ReAct no texto e números fabricados). |
+| **(2) Edição de Código em Fixture** | [`hermes_bench/tasks/code_edit.py`](hermes_bench/tasks/code_edit.py) + [`fixtures/sample_repo/`](fixtures/sample_repo/) | Copia a fixture para um `TemporaryDirectory` isolado, confirma que a baseline falha (4/6 testes), aplica trava SHA-256 somente-leitura em `tests/*.py`, bloqueia path traversal/symlinks e executa `unittest` sob sentinela anti-monkeypatch exigindo 100% de aprovação após o patch. |
+| **(3) Detecção de Loop e Limite de Tokens** | [`hermes_bench/loop_detector.py`](hermes_bench/loop_detector.py) | Executado em **todos os turnos de todas as tarefas** + tarefa dedicada `loop_stress_reasoning_discipline`. Detecta repetição em `<think>`/raciocínio, contadores incrementais (`Attempt 1/2/3`, `v1/v2/v3`), stutters de n-gramas, ciclos de ferramentas (`A→A`, `A→B→A→B` normalizando ordem de chaves JSON) e estouro de `max_reasoning_tokens` / `max_output_tokens`. |
+| **(4) Contexto Longo a 64K** | [`hermes_bench/tasks/long_context.py`](hermes_bench/tasks/long_context.py) | Gerador determinístico de haystack a `65536` tokens com agulhas simples nas profundidades `5%`, `25%`, `50%`, `75%` e `95%` (com distratores `ARCHIVED`/`SUPERSEDED`) + tarefa `lc_64k_multi_needle` exigindo síntese de 3 shards `PRIMARY` em `10%`, `50%` e `90%`. |
+| **(5) Prefill/Decode Separados e VRAM/RAM** | [`hermes_bench/backends/base.py`](hermes_bench/backends/base.py), [`mock.py`](hermes_bench/backends/mock.py), [`hardware.py`](hermes_bench/hardware.py) | Mede separadamente `prefill_tok_s`, `ttft_ms`, `decode_tok_s` e `chunk_decode_tok_s` (taxa sustentada por janela). Interface `HardwareSampler` com `MockHardwareSampler` (presets RTX 3060 Ti 8 GB / 16 GB RAM dentro e fora do orçamento) e `SystemHardwareSampler` (`/proc/meminfo` + `nvidia-smi` opcional). |
+| **(6) Perfis Configuráveis e Critério de Corte** | [`hermes_bench/profiles/`](hermes_bench/profiles/) + [`reporting/evaluator.py`](hermes_bench/reporting/evaluator.py) | 5 perfis pré-configurados em JSON + suporte a overrides externos via `--config`, avaliados contra 6 gates rígidos sem exceções. |
+| **(7) Relatórios Comparáveis (MD e JSON)** | [`hermes_bench/reporting/comparator.py`](hermes_bench/reporting/comparator.py) | Gera `run_<id>.json`/`.md` por rodada e `comparison.json`/`.md` comparando múltiplas rodadas com deltas em relação à baseline, motivos de falha por gate, matriz por tarefa e metadados de reprodutibilidade. |
 
 ---
 
-## CLI Usage
+## Perfis de Modelo Incluídos
 
-### 1. List Profiles
+Definidos em [`hermes_bench/profiles/defaults.json`](hermes_bench/profiles/defaults.json) para **64K tokens (`65536`)**, **8192 MB VRAM (RTX 3060 Ti)**, **16384 MB RAM** e decode sustentado estritamente **> 15.0 tok/s**:
+
+| ID do Perfil | Nome | Status | Quantização | Observações |
+|---|---|---|---|---|
+| `qwen3.6-baseline` | Qwen3.6 baseline | `baseline` | `Q4_K_M` | Referência principal para deltas e comparações |
+| `pack-of-pups` | Pack of Pups | `candidate` | `Q4_K_M` | Candidato a cérebro local do Hermes |
+| `neutrino-2` | Neutrino-2 | `candidate` | `Q4_K_M` | Candidato a cérebro local do Hermes |
+| `atomicchat-iq3` | AtomicChat IQ3 | `candidate` | `IQ3_M` | Candidato IQ3 focado em folga de VRAM na 3060 Ti |
+| `puli` | Puli | `observation` (*em observação*) | `Q4_K_M` | Perfil em observação; **nunca isento** dos critérios de corte |
+
+---
+
+## Critérios de Corte (Hard Gates)
+
+Uma rodada só recebe veredito **`PASS`** (exit code `0`) quando **todos os 6 gates** passam — inclusive perfis em `observation` como `puli`:
+
+1. **`clean_tool_calls`**: ≥ 1 tarefa de `tool_calling`, 100% aprovadas, `clean_tool_calls == True` e `0` `tool_call_errors` em **todas** as tarefas.
+2. **`no_reasoning_loop`**: `0` loops detectados, `0` estouros de limite de tokens e `loop_stress` aprovado.
+3. **`sustained_decode_64k`**: decode sustentado **estritamente `> 15.0 tok/s`** (`15.0` reprova) calculado apenas sobre métricas qualificadas de `long_context` em ≥ 95% de 64K (`>= 62259` tokens efetivos, limitados pelo prompt estimado) com `>= 16` tokens decodificados, usando `min(média, mediana)` das taxas sustentadas por janela.
+4. **`code_edit_tests`**: 100% de aprovação na suíte `code_edit` com integridade SHA-256 dos testes intacta e sentinela `unittest` verificada.
+5. **`long_context_recall`**: recall médio ≥ `90%` em 64K **e** sem blackout total (`0.0`) em profundidades médias/profundas (`>= 0.50` ou multi-agulha).
+6. **`hardware_budget`**: amostras válidas (`len(samples) == samples_count > 0`), leituras coerentes (> 0 MB), pico de VRAM `<= 8192 MB` e pico de RAM `<= 16384 MB`.
+
+---
+
+## Uso da CLI
+
+### 1. Listar Perfis
 
 ```bash
 python3 -m hermes_bench list-profiles
 python3 -m hermes_bench list-profiles --config custom_profiles.json --json
 ```
 
-### 2. Run a Benchmark
+### 2. Executar Benchmark contra os Mocks (Offline)
 
-Exit code is **`0`** when `overall_passed` is `True` and **`1`** when any hard cutoff gate fails (exit code `2` on invalid arguments/config).
+A CLI retorna **exit code `0`** em `PASS`, **`1`** em `FAIL` e **`2`** em erro de configuração/argumentos:
 
 ```bash
-# Passing deterministic mock run (Qwen3.6 baseline) -> exit code 0
+# Mock bom (Qwen3.6 baseline) -> PASS (exit 0)
 python3 -m hermes_bench run \
   --backend good_mock \
   --profile qwen3.6-baseline \
-  --output-dir ./reports \
+  --output-dir reports/e2e \
   --seed 42
 
-# Failing deterministic mock run (Puli in observation) -> exit code 1
+# Mock ruim (Pack of Pups) -> FAIL (exit 1)
+python3 -m hermes_bench run \
+  --backend bad_mock \
+  --profile pack-of-pups \
+  --output-dir reports/e2e \
+  --seed 42
+
+# Mock ruim (Puli em observação) -> FAIL (exit 1)
 python3 -m hermes_bench run \
   --backend bad_mock \
   --profile puli \
-  --output-dir ./reports \
+  --output-dir reports/e2e \
   --seed 42
+```
 
-# Real local OpenAI-compatible server (e.g. llama-server / vLLM / Ollama)
+> Também é possível testar falhas isoladas no `bad_mock` via `--bad-mode` (`composite`, `malformed_tool`, `hallucinated_tool`, `sequential_parallel`, `unrecovered_error`, `reasoning_loop`, `tool_cycle`, `slow_decode`, `broken_code_edit`, `deep_needle_miss`, `vram_spillover`).
+
+### 3. Avaliar Servidor Local OpenAI-Compatível (`llama-server`, `vLLM`, `Ollama`)
+
+Sem instalar nenhum runtime fechado — basta apontar para qualquer endpoint local compatível com `/v1/chat/completions`:
+
+```bash
 python3 -m hermes_bench run \
   --backend openai_compat \
   --base-url http://127.0.0.1:8080/v1 \
   --model qwen3.6-q4km \
   --profile qwen3.6-baseline \
   --hardware-mode system \
-  --output-dir ./reports
+  --output-dir reports/local \
+  --seed 42
 ```
 
-Each run writes both `run_<run_id>.json` and `run_<run_id>.md` to `--output-dir`.
+Flags adicionais de `run`: `--context-tokens` (default `65536`), `--config`, `--run-id`, `--fixture-dir`, `--hardware-mode` (`auto`, `mock_in_budget`, `mock_vram_spillover`, `mock_ram_spillover`, `system`), `--api-key`, `--no-stream`.
 
-### 3. Compare Multiple Runs
+### 4. Gerar Relatório Comparativo entre Rodadas
 
 ```bash
 python3 -m hermes_bench compare \
-  ./reports/run_qwen3.6-baseline_good_mock_s42.json \
-  ./reports/run_puli_bad_mock_s42.json \
-  --output-dir ./reports/comparison
+  reports/e2e/run_qwen3.6-baseline_good_mock_s42.json \
+  reports/e2e/run_pack-of-pups_bad_mock_s42.json \
+  reports/e2e/run_puli_bad_mock_s42.json \
+  --output-dir reports/e2e
 ```
 
-Generates deterministic `comparison.json` and `comparison.md` containing:
-- Side-by-side summary table across all runs
-- Signed delta table relative to the baseline run
-- Gate-by-gate pass/fail matrix with exact failure reasons
-- Per-task comparison matrix (including `[LOOP]` and `[TOOL_ERR]` flags)
-- Reproducibility metadata (seed, target context, git branch/commit, hardware sampler source)
+Gera [`reports/e2e/comparison.md`](reports/e2e/comparison.md) e [`reports/e2e/comparison.json`](reports/e2e/comparison.json).
 
 ---
 
-## Running Tests
+## Exemplo Real de Saída Comparativa (E2E Verificado)
+
+Resultado reproduzível gerado em [`reports/e2e/comparison.md`](reports/e2e/comparison.md) (`seed=42`, contexto `65536`):
+
+| Run ID | Perfil (Status) | Backend | Veredito | Tool Calls | No Loop | Decode @64K (tok/s) | Prefill @64K (tok/s) | Code Edit | Recall 64K | Pico VRAM / RAM (MB) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `qwen3.6-baseline_good_mock_s42` *(baseline)* | Qwen3.6 baseline (`baseline`) | `good_mock` | **PASS** | PASS | PASS | `19.25` | `243.66` | `100.0%` | `100.0%` | `6919 / 11201` |
+| `pack-of-pups_bad_mock_s42` | Pack of Pups (`candidate`) | `bad_mock` | **FAIL** | FAIL | FAIL | `11.06` | `134.26` | `0.0%` | `16.7%` | `8643 / 15191` |
+| `puli_bad_mock_s42` | Puli (`observation (em observação)`) | `bad_mock` | **FAIL** | FAIL | FAIL | `11.06` | `134.26` | `0.0%` | `16.7%` | `8643 / 15191` |
+
+---
+
+## Testes e Auditoria Adversarial
+
+Execute toda a suíte (110 testes unitários, integração e ataques adversariais):
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+| Arquivo de Teste | Cobertura |
+|---|---|
+| [`tests/test_tool_calling.py`](tests/test_tool_calling.py) | Encadeamento multi-turno, fanout paralelo, recuperação de erro 503, validação estrita de schema/vazamento/números fabricados |
+| [`tests/test_code_and_longctx.py`](tests/test_code_and_longctx.py) | Fixture repo isolada, proteção SHA-256, bloqueio de monkeypatch `unittest`, haystack 64K exato e agulhas multi-profundidade |
+| [`tests/test_runner_metrics.py`](tests/test_runner_metrics.py) | `LoopDetector`, `MockHardwareSampler`/`SystemHardwareSampler`, `OpenAICompatibleBackend`, `GoodMockBackend`/`BadMockBackend`, runner e CLI |
+| [`tests/test_report_profiles.py`](tests/test_report_profiles.py) | Registro dos 5 perfis, overrides JSON, todos os 6 gates e geração determinística de relatórios MD/JSON |
+| [`tests/test_adversarial_verifier.py`](tests/test_adversarial_verifier.py) | Auditoria adversarial tentando aprovar mocks trapaceiros (monkeypatch de `TextTestResult`, spoofing de contexto 64K em prompts curtos, loops `v1/v2/v3`, `puli` em observação, independência de `task_hint` no `GoodMockBackend` e reprodutibilidade byte-a-byte) |
+
+---
+
+## Estrutura do Repositório
+
+```text
+hermes-bench/
+├── .github/workflows/ci.yml        # CI em Python 3.12 (stdlib audit + 110 testes + E2E)
+├── docs/
+│   ├── ARCHITECTURE.md             # Detalhes internos, contratos e anti-spoofing
+│   └── PROFILES_AND_GATES.md       # Configuração de perfis, gates e relatórios
+├── fixtures/sample_repo/           # Repositório fixture isolado (TaskRouter + SlidingWindowBudget)
+├── hermes_bench/
+│   ├── backends/                   # OpenAICompatibleBackend (SSE) + GoodMock/BadMock
+│   ├── profiles/                   # defaults.json + registry.py
+│   ├── reporting/                  # evaluator.py + comparator.py
+│   ├── tasks/                      # tool_calling.py, code_edit.py, long_context.py
+│   ├── cli.py                      # Entrypoint CLI (list-profiles, run, compare)
+│   ├── hardware.py                 # Interface HardwareSampler + Mock + System
+│   ├── loop_detector.py            # Detector de loop/repetição e limite de tokens
+│   ├── runner.py                   # Orquestrador ponta a ponta
+│   └── schemas.py                  # Dataclasses e protocolos compartilhados
+├── reports/e2e/                    # Relatórios E2E de referência (JSON + Markdown)
+├── tests/                          # 110 testes unitários, E2E e adversariais
+├── PLAN.md                         # Plano arquitetural e contratos congelados
+├── pyproject.toml                  # Metadados do pacote (dependencies = [])
+└── LICENSE                         # Licença MIT
+```
+
+---
+
+## Licença
+
+Distribuído sob a licença [MIT](LICENSE).
